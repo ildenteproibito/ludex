@@ -35,9 +35,9 @@ const features = [
 ]
 
 const stats = [
-  { value: '04', label: 'store filters' },
-  { value: '01', label: 'library' },
-  { value: '04', label: 'launcher views' },
+  { value: '4', label: 'stores' },
+  { value: '1', label: 'library' },
+  { value: '5', label: 'launcher screens' },
   { value: 'MIT', label: 'license' },
 ]
 
