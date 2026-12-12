@@ -42,7 +42,7 @@ The site is a static React app. It has no backend and no account system.
   works in the browser.
 - **Real game data.** Eight Steam titles from the launcher library, with their official covers.
 - **Dark, content-first design.** A responsive layout from 390 px to 1440 px, with a pointer
-  spotlight in the hero and a quick-search palette (`⌘K` / `Ctrl K`).
+  spotlight in the hero and a quick-search palette (`Ctrl K`).
 - **Open source by default.** The website code and its configuration are public under the MIT
   license.
 

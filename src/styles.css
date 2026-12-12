@@ -2537,7 +2537,7 @@ kbd {
 
 .footer-inner {
   position: relative;
-  padding: clamp(56px, 7vw, 92px) 0 26px;
+  padding: clamp(32px, 4vw, 48px) 0 18px;
 }
 
 .footer-lead {
@@ -2550,16 +2550,16 @@ kbd {
 
 .footer-headline {
   font-family: var(--font-display);
-  font-size: clamp(36px, 5.6vw, 72px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   font-weight: 600;
-  margin: 14px 0 14px;
+  margin: 8px 0 10px;
 }
 
 .footer-lead .lead {
   max-width: 46ch;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .footer-actions {
@@ -2572,9 +2572,9 @@ kbd {
 .footer-grid {
   display: grid;
   grid-template-columns: 1.15fr 0.75fr 0.75fr 1.2fr;
-  gap: 32px;
-  margin-top: clamp(38px, 6vw, 60px);
-  padding-top: 32px;
+  gap: 28px;
+  margin-top: clamp(22px, 3vw, 32px);
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
@@ -2590,14 +2590,6 @@ kbd {
   font-size: 13px;
   line-height: 1.6;
   color: #a9a9b4;
-}
-
-.footer-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--muted-2);
 }
 
 .footer-gh {
@@ -2707,9 +2699,9 @@ kbd {
 }
 
 .footer-word {
-  margin-top: clamp(34px, 5vw, 58px);
+  margin-top: clamp(16px, 2.4vw, 28px);
   font-family: var(--font-display);
-  font-size: clamp(72px, 17vw, 236px);
+  font-size: clamp(56px, 12vw, 160px);
   font-weight: 600;
   line-height: 0.72;
   letter-spacing: -0.06em;
@@ -2730,8 +2722,8 @@ kbd {
   justify-content: space-between;
   gap: 18px;
   flex-wrap: wrap;
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
   font-size: 11px;
   color: var(--muted-2);
@@ -2772,12 +2764,13 @@ kbd {
 
 @media (max-width: 560px) {
   .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 18px;
   }
 
-  .footer-brand {
-    grid-column: auto;
+  .footer-brand,
+  .footer-terminal {
+    grid-column: 1 / -1;
   }
 
   .footer-actions {

@@ -100,14 +100,7 @@ export function Footer() {
                 </span>
                 <span className="brand-word">Ludex</span>
               </a>
-              <p>
-                From ludus (game) + index.
-                <br />
-                <span className="muted-sm">A quieter way to find your next game.</span>
-              </p>
-              <span className="footer-status">
-                <span className="dot-live" /> Pre-release · built in the open
-              </span>
+              <p>A quieter way to find your next game.</p>
               {HAS_REPO && (
                 <a className="footer-gh" href={REPO_URL} target="_blank" rel="noreferrer">
                   <Github size={14} /> {REPO_LABEL}

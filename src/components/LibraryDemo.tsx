@@ -107,7 +107,7 @@ export function LibraryDemo() {
                       onClick={() => toggleLike(game.id)}
                       aria-label={`${liked.includes(game.id) ? 'Remove' : 'Add'} ${game.title} from wishlist`}
                     >
-                      <Heart size={13} fill={liked.includes(game.id) ? 'currentColor' : 'none'} />
+                      <Heart size={16} strokeWidth={1.5} fill={liked.includes(game.id) ? 'currentColor' : 'none'} />
                     </button>
                   </div>
                   <p>{game.store} · Not launched yet</p>
