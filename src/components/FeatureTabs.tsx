@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Reveal } from '../lib/hooks'
 
-type TabId = 'game' | 'library' | 'calendar' | 'store'
+type TabId = 'game' | 'library' | 'calendar' | 'store' | 'settings'
 
 interface Tab {
   id: TabId
@@ -40,6 +40,13 @@ const tabs: Tab[] = [
     src: '/screens/store.png',
     alt: 'Ludex store window with the Epic Games store open inside the launcher',
   },
+  {
+    id: 'settings',
+    label: 'Settings',
+    hint: 'Themes, library and startup',
+    src: '/screens/settings.png',
+    alt: 'Ludex settings window with the About panel, version and update buttons',
+  },
 ]
 
 export function FeatureTabs() {
@@ -55,10 +62,10 @@ export function FeatureTabs() {
               <span className="eyebrow">
                 <span className="eyebrow-num">02</span> Screens
               </span>
-              <h2>The whole launcher, in four views.</h2>
+              <h2>The whole launcher, in five views.</h2>
               <p className="lead">
                 Real screenshots from the app. Click a tab to look at the game page, the library,
-                the release calendar or the store.
+                the release calendar, the store or the settings.
               </p>
             </div>
             <div className="tabs-hint">

@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Github, Menu, Search, X } from 'lucide-react'
 import { HAS_REPO, REPO_URL } from '../site'
-
-const links = [
-  { href: '#library', label: 'Library' },
-  { href: '#screens', label: 'Screens' },
-  { href: '#features', label: 'Features' },
-  { href: '#open-source', label: 'Open source' },
-]
+import { useSiteLang } from '../lang'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
 export function Nav() {
+  const { t } = useSiteLang()
   const [progress, setProgress] = useState(0)
   const [open, setOpen] = useState(false)
+  const links = [
+    { href: '#library', label: t('library') },
+    { href: '#screens', label: t('screens') },
+    { href: '#features', label: t('features') },
+    { href: '#open-source', label: t('openSource') },
+  ]
 
   useEffect(() => {
     const onScroll = () => {
@@ -53,9 +55,10 @@ export function Nav() {
               aria-label="Open quick search"
             >
               <Search size={15} />
-              <span>Search</span>
+              <span>{t('search')}</span>
               <kbd>Ctrl K</kbd>
             </button>
+            <LanguageSwitcher />
             {HAS_REPO && (
               <a
                 className="btn btn-primary btn-sm nav-gh"

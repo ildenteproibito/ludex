@@ -7,10 +7,11 @@ import { Features } from './components/Features'
 import { OpenSource } from './components/OpenSource'
 import { Footer } from './components/Footer'
 import { CommandPalette } from './components/CommandPalette'
+import { SiteLangProvider } from './lang'
 
 export default function App() {
   return (
-    <>
+    <SiteLangProvider>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -25,6 +26,6 @@ export default function App() {
       </main>
       <Footer />
       <CommandPalette />
-    </>
+    </SiteLangProvider>
   )
 }

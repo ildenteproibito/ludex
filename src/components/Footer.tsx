@@ -9,12 +9,13 @@ import {
   REPO_URL,
 } from '../site'
 import { Reveal, useSpotlight } from '../lib/hooks'
+import { useSiteLang, type LangKey } from '../lang'
 
-const productLinks: Array<[string, string]> = [
-  ['Library', '#library'],
-  ['Screens', '#screens'],
-  ['Features', '#features'],
-  ['Open source', '#open-source'],
+const productLinks: Array<[LangKey, string]> = [
+  ['library', '#library'],
+  ['screens', '#screens'],
+  ['features', '#features'],
+  ['openSource', '#open-source'],
 ]
 
 const projectLinks: Array<[string, string]> = HAS_REPO
@@ -26,6 +27,7 @@ const projectLinks: Array<[string, string]> = HAS_REPO
   : []
 
 export function Footer() {
+  const { t } = useSiteLang()
   const glow = useSpotlight<HTMLElement>()
   const [copied, setCopied] = useState(false)
 
@@ -66,23 +68,20 @@ export function Footer() {
                 <span className="eyebrow-num">05</span> Ludex
               </span>
               <h2 className="footer-headline">
-                Every game.
+                {t('footerTitleA')}
                 <br />
-                One shelf.
+                {t('footerTitleB')}
               </h2>
-              <p className="lead">
-                One launcher for Steam, Epic, GOG and Xbox. The project is open source and the
-                website is part of it.
-              </p>
+              <p className="lead">{t('footerLead')}</p>
             </div>
 
             <div className="footer-actions">
               <a className="btn btn-accent" href="#library">
-                See the library <ArrowUpRight size={16} />
+                {t('footerLibrary')} <ArrowUpRight size={16} />
               </a>
               {HAS_REPO && (
                 <a className="btn btn-ghost" href={REPO_URL} target="_blank" rel="noreferrer">
-                  <Github size={16} /> Source
+                  <Github size={16} /> {t('footerSource')}
                 </a>
               )}
             </div>
@@ -100,7 +99,7 @@ export function Footer() {
                 </span>
                 <span className="brand-word">Ludex</span>
               </a>
-              <p>A quieter way to find your next game.</p>
+              <p>{t('footerTagline')}</p>
               {HAS_REPO && (
                 <a className="footer-gh" href={REPO_URL} target="_blank" rel="noreferrer">
                   <Github size={14} /> {REPO_LABEL}
@@ -109,16 +108,16 @@ export function Footer() {
             </div>
 
             <nav className="footer-col" aria-label="Product">
-              <span className="footer-title">Product</span>
+              <span className="footer-title">{t('footerProduct')}</span>
               {productLinks.map(([label, href]) => (
                 <a key={label} className="footer-link" href={href}>
-                  {label}
+                  {t(label)}
                 </a>
               ))}
             </nav>
 
             <nav className="footer-col" aria-label="Project">
-              <span className="footer-title">Project</span>
+              <span className="footer-title">{t('footerProject')}</span>
               {projectLinks.map(([label, href]) => (
                 <a
                   key={label}
@@ -135,7 +134,7 @@ export function Footer() {
             </nav>
 
             <div className="footer-terminal">
-              <span className="footer-title">Clone</span>
+              <span className="footer-title">{t('footerClone')}</span>
               <button
                 type="button"
                 className="clone-box"
@@ -152,7 +151,7 @@ export function Footer() {
                 )}
               </button>
               <span className="muted-sm">
-                {copied ? 'Command copied' : 'Click to copy the command'}
+                {copied ? t('footerCopied') : t('footerCopy')}
               </span>
             </div>
           </div>
@@ -164,12 +163,9 @@ export function Footer() {
 
         <div className="footer-bottom">
           <span>© 2026 Ludex contributors · MIT</span>
-          <span className="footer-legal">
-            Game names and cover art belong to their owners. Not affiliated with Valve, Epic Games,
-            CD Projekt or Microsoft.
-          </span>
+          <span className="footer-legal">{t('footerLegal')}</span>
           <a className="footer-top-link" href="#top">
-            Back to top <ArrowUp size={14} />
+            {t('footerTop')} <ArrowUp size={14} />
           </a>
         </div>
       </div>

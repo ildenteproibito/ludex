@@ -18,6 +18,11 @@
 
 <p align="center">
   <a href="https://github.com/ildenteproibito/ludex"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-ildenteproibito%2Fludex-181717?style=flat-square&logo=github" /></a>
+  <a href="https://ludex-bev.pages.dev"><img alt="Live site on Cloudflare Pages" src="https://img.shields.io/badge/site-ludex--bev.pages.dev-c7f94f?style=flat-square" /></a>
+</p>
+
+<p align="center">
+  <strong>Live site:</strong> <a href="https://ludex-bev.pages.dev">ludex-bev.pages.dev</a>
 </p>
 
 ---
