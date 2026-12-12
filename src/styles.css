@@ -1040,7 +1040,23 @@ kbd {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
+}
+
+.library-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 22px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.library-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
 }
 
 .chip {
@@ -1089,9 +1105,9 @@ kbd {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
-  object-position: top;
+  object-position: center;
   border-radius: 14px;
   background: #0d0d10;
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);

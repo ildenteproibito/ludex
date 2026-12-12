@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Heart, Play, SlidersHorizontal } from 'lucide-react'
+import { Heart, Info, Play, SlidersHorizontal } from 'lucide-react'
 import { games, stores } from '../data'
 import { Reveal } from '../lib/hooks'
 
@@ -32,8 +32,8 @@ export function LibraryDemo() {
               </span>
               <h2>One shelf. Every store.</h2>
               <p className="lead">
-                The real library from the launcher: eight Steam games, their real covers and the
-                same store filters. Search, filter and hover a card.
+                The real library from the launcher: eight Steam games with their official covers.
+                Search, filter and hover a card.
               </p>
             </div>
             <div className="library-toolbar">
@@ -70,6 +70,14 @@ export function LibraryDemo() {
           </div>
         </Reveal>
 
+        <p className="library-note">
+          <Info size={14} />
+          <span>
+            Demo data: this shelf holds Steam games only. The Epic, GOG and Xbox filters show an
+            empty state by design.
+          </span>
+        </p>
+
         <div className="games-grid">
           {visible.map((game, index) => (
             <Reveal key={game.id} delay={40 + index * 35}>
@@ -79,8 +87,8 @@ export function LibraryDemo() {
                     className="game-cover"
                     src={game.cover}
                     alt={`${game.title} cover`}
-                    width={354}
-                    height={564}
+                    width={600}
+                    height={900}
                     loading="lazy"
                   />
                   <div className="game-hover">
@@ -111,7 +119,7 @@ export function LibraryDemo() {
 
         {visible.length === 0 && (
           <p className="empty-note">
-            No games from {active} in this demo: it shows the eight Steam games from the real
+            No games match this filter. This demo loads only the eight Steam games from the real
             launcher library.
           </p>
         )}

@@ -32,10 +32,10 @@ export const games: Game[] = [
     cover: '/games/gta-v-enhanced.webp',
   },
   {
-    id: 'neighbours',
-    title: 'Neighbours: Suburban Warfare',
+    id: 'neighbors',
+    title: 'Neighbors: Suburban Warfare',
     store: 'Steam',
-    cover: '/games/neighbours.webp',
+    cover: '/games/neighbors.webp',
   },
   { id: 'potato-please', title: 'Potato Please', store: 'Steam', cover: '/games/potato-please.webp' },
   {
