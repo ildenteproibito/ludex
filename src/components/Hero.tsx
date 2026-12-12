@@ -44,7 +44,7 @@ export function Hero() {
               src="/screens/home.png"
               alt="Ludex home screen with the Coloring Game 5 banner and a row of recently added games"
               width={1600}
-              height={875}
+              height={560}
             />
             <div className="mock-sheen" aria-hidden="true" />
           </div>
