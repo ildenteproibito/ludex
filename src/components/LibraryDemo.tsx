@@ -1,11 +1,18 @@
 import { useMemo, useState } from 'react'
-import { Heart, Info, Play, SlidersHorizontal } from 'lucide-react'
+import { Heart, Play, SlidersHorizontal } from 'lucide-react'
 import { games, stores } from '../data'
 import { Reveal } from '../lib/hooks'
 
 export function LibraryDemo() {
   const [active, setActive] = useState<(typeof stores)[number]>('All')
-  const [liked, setLiked] = useState<string[]>([])
+  const [liked, setLiked] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('ludex-favorites')
+      return saved ? (JSON.parse(saved) as string[]) : []
+    } catch {
+      return []
+    }
+  })
   const [query, setQuery] = useState('')
 
   const visible = useMemo(() => {
@@ -18,7 +25,15 @@ export function LibraryDemo() {
   }, [active, query])
 
   const toggleLike = (id: string) => {
-    setLiked((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+    setLiked((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+      try {
+        localStorage.setItem('ludex-favorites', JSON.stringify(next))
+      } catch {
+        // Storage can be blocked; the heart still works for this visit.
+      }
+      return next
+    })
   }
 
   return (
@@ -70,14 +85,6 @@ export function LibraryDemo() {
           </div>
         </Reveal>
 
-        <p className="library-note">
-          <Info size={14} />
-          <span>
-            Demo data: this shelf holds Steam games only. The Epic, GOG and Xbox filters show an
-            empty state by design.
-          </span>
-        </p>
-
         <div className="games-grid">
           {visible.map((game, index) => (
             <Reveal key={game.id} delay={40 + index * 35}>
@@ -104,6 +111,7 @@ export function LibraryDemo() {
                     <button
                       type="button"
                       className={`like ${liked.includes(game.id) ? 'is-on' : ''}`}
+                      aria-pressed={liked.includes(game.id)}
                       onClick={() => toggleLike(game.id)}
                       aria-label={`${liked.includes(game.id) ? 'Remove' : 'Add'} ${game.title} from wishlist`}
                     >
