@@ -16,28 +16,28 @@ const tabs: Tab[] = [
     id: 'game',
     label: 'Game page',
     hint: 'Hero art, media and specs',
-    src: '/screens/game.webp',
+    src: '/screens/game.png',
     alt: 'Ludex game page for Final Fantasy Resonance with hero art, play button and overview',
   },
   {
     id: 'library',
     label: 'Library',
     hint: 'Covers, search and launch',
-    src: '/screens/library.webp',
+    src: '/screens/library.png',
     alt: 'Ludex library grid with the game covers and store filters',
   },
   {
     id: 'calendar',
     label: 'Calendar',
     hint: 'Wishlist and releases',
-    src: '/screens/calendar.webp',
+    src: '/screens/calendar.png',
     alt: 'Ludex calendar with December releases, upcoming games and a wishlist',
   },
   {
     id: 'store',
     label: 'Store',
     hint: 'A store page in the app',
-    src: '/screens/store.webp',
+    src: '/screens/store.png',
     alt: 'Ludex store window with the Epic Games store open inside the launcher',
   },
 ]
@@ -62,7 +62,7 @@ export function FeatureTabs() {
               </p>
             </div>
             <div className="tabs-hint">
-              <kbd>⌘</kbd>
+              <kbd>Ctrl</kbd>
               <kbd>K</kbd>
               <span>jump anywhere</span>
             </div>

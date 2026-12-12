@@ -157,7 +157,7 @@ export function CommandPalette() {
             <kbd>↵</kbd> open
           </span>
           <span>
-            <kbd>⌘</kbd> <kbd>K</kbd> toggle
+            <kbd>Ctrl</kbd> <kbd>K</kbd> toggle
           </span>
         </div>
       </div>

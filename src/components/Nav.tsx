@@ -54,7 +54,7 @@ export function Nav() {
             >
               <Search size={15} />
               <span>Search</span>
-              <kbd>⌘K</kbd>
+              <kbd>Ctrl K</kbd>
             </button>
             {HAS_REPO && (
               <a

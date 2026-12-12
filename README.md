@@ -23,7 +23,7 @@
 ---
 
 <p align="center">
-  <img src="public/screens/home.webp" alt="Ludex website hero with a real screenshot of the launcher home" width="100%" />
+  <img src="public/screens/home.png" alt="Ludex website hero with a real screenshot of the launcher home" width="100%" />
 </p>
 
 ## Overview
@@ -59,11 +59,11 @@ empty result is never a broken filter.
 
 | Game page | Library |
 | --- | --- |
-| ![Game page](public/screens/game.webp) | ![Library](public/screens/library.webp) |
+| ![Game page](public/screens/game.png) | ![Library](public/screens/library.png) |
 
 | Release calendar | Store |
 | --- | --- |
-| ![Release calendar](public/screens/calendar.webp) | ![Store](public/screens/store.webp) |
+| ![Release calendar](public/screens/calendar.png) | ![Store](public/screens/store.png) |
 
 ## Tech stack
 

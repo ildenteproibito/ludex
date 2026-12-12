@@ -44,7 +44,7 @@ export function Hero() {
           <div className="mock" ref={mockRef}>
             <img
               className="shot shot-hero"
-              src="/screens/home.webp"
+              src="/screens/home.png"
               alt="Ludex home screen with the Coloring Game 5 banner and a row of recently added games"
               width={1600}
               height={560}
@@ -57,7 +57,7 @@ export function Hero() {
           </span>
           <span className="float-chip float-chip-b">One library</span>
           <span className="float-chip float-chip-c">
-            <kbd>⌘</kbd>
+            <kbd>Ctrl</kbd>
             <kbd>K</kbd> quick jump
           </span>
         </div>
