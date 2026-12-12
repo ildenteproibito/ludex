@@ -2714,14 +2714,14 @@ kbd {
   line-height: 0.72;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
   user-select: none;
   pointer-events: none;
   transition: -webkit-text-stroke-color 0.35s ease;
 }
 
 .footer:hover .footer-word {
-  -webkit-text-stroke-color: rgba(199, 249, 79, 0.3);
+  -webkit-text-stroke-color: rgba(199, 249, 79, 0.45);
 }
 
 .footer-bottom {
