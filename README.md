@@ -76,8 +76,8 @@ empty result is never a broken filter.
 | Styling | Hand-written CSS with design tokens |
 | Assets | WebP screenshots and covers |
 
-No UI framework, CSS-in-JS library or animation package. The site is a static build: no backend
-and no runtime API calls.
+No UI framework, CSS-in-JS library or animation package. The site is a static build with no
+backend, no account system and no data API.
 
 ## Getting started
 
