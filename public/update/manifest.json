@@ -1,8 +1,8 @@
 {
-  "version": "0.2.0",
-  "url": "https://ludex-bev.pages.dev/update/Ludex-0.2.0.zip",
-  "sha256": "7338c99d61d6f75aaf5b14ddcdb252805b911c489e4977194ff6c0d7a1788fdb",
-  "size": 4805934,
+  "version": "0.3.0",
+  "url": "https://ludex-bev.pages.dev/update/Ludex-0.3.0.zip",
+  "sha256": "b9b7e066d54319a04457ab29383fb479ee75fbfa47dc84f08cedfe7a294dc84d",
+  "size": 4810754,
   "app": "Ludex.exe",
-  "notes": "Adds the update check."
+  "notes": "Adds the Steam, Epic and GOG import and a new setup screen."
 }
