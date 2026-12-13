@@ -1,0 +1,36 @@
+.tour-block{position:fixed;z-index:90;inset:0}
+.tour-scrim{position:fixed;z-index:91;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 0%,rgba(190,255,80,.3),transparent 65%),linear-gradient(155deg,rgba(58,96,18,.86),rgba(22,42,8,.92));backdrop-filter:blur(2px)}
+.tour-hole{position:fixed;z-index:92;pointer-events:none;border:1px solid rgba(226,255,180,.7);box-shadow:0 0 0 100vmax rgba(48,84,14,.82),0 0 44px 6px rgba(186,255,72,.32),inset 0 0 0 1px rgba(255,255,255,.16)}
+.tour-hole::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(255,255,255,.22);border-radius:inherit;animation:tour-pulse 2.2s ease-out infinite}
+@keyframes tour-pulse{0%{opacity:.85;transform:scale(.996)}70%{opacity:0;transform:scale(1.02)}100%{opacity:0}}
+.tour-card{position:fixed;z-index:94;width:392px;max-width:calc(100vw - 32px);padding:24px 24px 20px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(38,41,52,.94),rgba(12,13,17,.97));backdrop-filter:blur(30px) saturate(150%);box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.12);color:#f4f5f8;overflow:hidden}
+.tour-card::before{content:"";position:absolute;inset:-40% -20% auto;height:170px;background:conic-gradient(from 210deg,rgba(200,255,90,.4),rgba(150,230,40,.3),rgba(255,255,180,.22),rgba(200,255,90,.4));filter:blur(46px);opacity:.5;pointer-events:none}
+.tour-card.is-centered{left:0;right:0;top:0;bottom:0;margin:auto;height:fit-content}
+.tour-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.tour-kicker{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.6);text-transform:uppercase}
+.tour-kicker i{width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#d6ff7a,#8ee020);box-shadow:0 0 12px rgba(190,255,90,.9)}
+.tour-counter{font-size:10px;font-weight:700;letter-spacing:1.4px;color:rgba(255,255,255,.45)}
+.tour-icon{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:13px;margin-bottom:16px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.25);color:#f5f7ff}
+.tour-title{position:relative;margin:0 0 9px;font-size:22px;line-height:1.15;letter-spacing:-.7px;font-weight:650}
+.tour-body{position:relative;margin:0;color:rgba(238,240,246,.72);font-size:12.5px;line-height:1.65}
+.tour-langs{position:relative;display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.tour-lang{padding:7px 11px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.68);font-size:10px;font-weight:700;letter-spacing:.6px;transition:background .18s,border-color .18s,color .18s}
+.tour-lang:hover{background:rgba(255,255,255,.12);color:#fff}
+.tour-lang.is-active{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.9);color:#0b0c10}
+.tour-progress{position:relative;display:flex;align-items:center;gap:5px;margin:20px 0 16px}
+.tour-progress span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden}
+.tour-progress span::after{content:"";display:block;height:100%;width:0;background:linear-gradient(90deg,#a8e03c,#d9ff8a);transition:width .35s}
+.tour-progress span.done::after{width:100%}
+.tour-progress span.active::after{width:100%;background:#fff}
+.tour-actions{position:relative;display:flex;align-items:center;gap:8px}
+.tour-ghost{padding:9px 12px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.55);font-size:10.5px;font-weight:650;letter-spacing:.3px}
+.tour-ghost:hover{color:#fff;background:rgba(255,255,255,.07)}
+.tour-spacer{flex:1}
+.tour-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 17px;border:0;border-radius:9px;background:#fff;color:#0a0b0f;font-size:11px;font-weight:800;letter-spacing:.35px;transition:transform .15s,background .15s}
+.tour-primary:hover{transform:translateY(-1px);background:#fff}
+.tour-back{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.8)}
+.tour-back:hover{background:rgba(255,255,255,.11);color:#fff}
+.tour-hint{position:relative;margin:12px 0 0;font-size:9.5px;letter-spacing:.35px;color:rgba(255,255,255,.34)}
+.tour-finish-mark{position:relative;width:52px;height:52px;display:grid;place-items:center;margin-bottom:16px;border-radius:50%;border:1px solid rgba(226,255,180,.6);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.92),rgba(190,255,90,.45));color:#0a0b0f;box-shadow:0 0 40px rgba(180,255,80,.4)}
+@media (max-width:520px){.tour-card{width:calc(100vw - 24px);padding:20px}.tour-title{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.tour-hole::after{animation:none}}

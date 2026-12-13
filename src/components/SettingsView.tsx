@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-dialog";
-import { FolderPlus, RefreshCw, Trash2, Palette, Power, Check, Settings2, Layers, Info, type LucideIcon } from "lucide-react";
+import { FolderPlus, RefreshCw, Trash2, Palette, Power, Check, Settings2, Layers, Info, Sparkles, type LucideIcon } from "lucide-react";
 import type { Settings } from "../types";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -13,6 +13,7 @@ type Props = {
   onScan: () => void;
   onAddFolder: (path: string) => Promise<void>;
   onRemoveFolder: (path: string) => Promise<void>;
+  onStartTour: () => void;
 };
 
 const themes = [
@@ -45,7 +46,7 @@ function ToggleSwitch({ checked, onChange, label }: { checked: boolean; onChange
   return <button type="button" role="switch" aria-label={label} aria-checked={checked} className={`toggle-switch ${checked ? "is-on" : ""}`} onClick={event => { event.stopPropagation(); onChange(!checked); }}><span className="toggle-knob"/></button>;
 }
 
-export default function SettingsView({ settings, busy, onSave, onScan, onAddFolder, onRemoveFolder }: Props) {
+export default function SettingsView({ settings, busy, onSave, onScan, onAddFolder, onRemoveFolder, onStartTour }: Props) {
   const { t } = useLanguage();
   const [section, setSection] = useState<SectionId>("appearance");
   const [appVersion, setAppVersion] = useState("0.2.0");
@@ -136,7 +137,7 @@ export default function SettingsView({ settings, busy, onSave, onScan, onAddFold
 
   const about = <section className="settings-panel">
     <div className="settings-panel-title"><Info/><div><h2>{t("about")}</h2><p>Ludex</p></div></div>
-    <div className="settings-row about-row"><span><strong>{t("version")}</strong><small>Ludex {appVersion}{updateLabel ? ` · ${updateLabel}` : ""}</small></span><span className="about-links"><button type="button" className="secondary-button" onClick={() => void invoke("open_external_url", { url: "https://github.com/ildenteproibito/ludex" })}>GitHub</button><button type="button" className="secondary-button" onClick={() => void checkForUpdates()} disabled={update.status === "checking"}>{update.status === "checking" ? t("checkingUpdate") : t("checkUpdates")}</button>{update.status === "available" && <button type="button" className="secondary-button" onClick={() => void invoke("run_update_setup")}>{t("installUpdate")}</button>}</span></div>
+    <div className="settings-row about-row"><span><strong>{t("version")}</strong><small>Ludex {appVersion}{updateLabel ? ` · ${updateLabel}` : ""}</small></span><span className="about-links"><button type="button" className="secondary-button" onClick={onStartTour}><Sparkles size={14}/> {t("replayTutorial")}</button><button type="button" className="secondary-button" onClick={() => void invoke("open_external_url", { url: "https://github.com/ildenteproibito/ludex" })}>GitHub</button><button type="button" className="secondary-button" onClick={() => void checkForUpdates()} disabled={update.status === "checking"}>{update.status === "checking" ? t("checkingUpdate") : t("checkUpdates")}</button>{update.status === "available" && <button type="button" className="secondary-button" onClick={() => void invoke("run_update_setup")}>{t("installUpdate")}</button>}</span></div>
   </section>;
 
   return <div className="settings-view">

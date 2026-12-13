@@ -4,6 +4,7 @@ import { emit, listen } from "@tauri-apps/api/event";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, FolderOpen, FolderPlus, LoaderCircle, X } from "lucide-react";
 import FloatingDock from "./components/FloatingDock";
+import OnboardingTour, { TOUR_STORAGE_KEY } from "./components/OnboardingTour";
 import HomeView from "./components/HomeView";
 import type { Game, Settings, View } from "./types";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
@@ -107,6 +108,9 @@ function AppContent() {
   const [collections, setCollections] = useState<GameCollection[]>([]);
   const [collectionFilter, setCollectionFilter] = useState<number | null>(null);
   const [sortMode, setSortMode] = useState("az");
+  const [tourOpen, setTourOpen] = useState(() => {
+    try { return !localStorage.getItem(TOUR_STORAGE_KEY); } catch { return false; }
+  });
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [pendingLaunch, setPendingLaunch] = useState<Game | null>(null);
   const prefsApplied = useRef(false);
@@ -352,7 +356,7 @@ function AppContent() {
         {view === "home" && <HomeView games={games} onSelect={id => { setSelectedId(id); setView("game"); }} onPlay={launch}/>}
         {view === "game" && <div key={selected?.id ?? "no-game"}><HeroView key={selected?.id ?? -1} game={selected} onPlay={launch} onFavorite={favorite} onEdit={() => setEditOpen(true)} onDetails={() => document.getElementById("details")?.scrollIntoView({ behavior: "smooth" })}/><div className="content-wrap"><DetailsSection key={selected?.id ?? -1} game={selected} onHero={setHero} onGameUpdated={(id, updates) => setGames(rows => rows.map(game => game.id === id ? { ...game, ...updates } : game))}/></div></div>}
         {view === "library" && <div className="library-view content-wrap"><LibraryGrid games={visibleGames} selectedId={selected?.id ?? null} filter={filter} syncing={busy} collections={collections} collectionFilter={collectionFilter} sortMode={sortMode} onFilter={setFilter} onCollectionFilter={setCollectionFilter} onCreateCollection={createCollection} onDeleteCollection={deleteCollection} onSort={setSortMode} onRandom={() => { if (!visibleGames.length) return; const game = visibleGames[Math.floor(Math.random() * visibleGames.length)]; setSelectedId(game.id); setView("game"); }} onSelect={id => { setSelectedId(id); setView("game"); }} onPlay={launch} onFavorite={favorite} onSync={() => void syncArtwork()}/></div>}
-        {view === "settings" && <SettingsView settings={settings} busy={busy} onSave={saveSettings} onScan={() => void scan()} onAddFolder={addFolder} onRemoveFolder={removeFolder}/>}
+        {view === "settings" && <SettingsView settings={settings} busy={busy} onSave={saveSettings} onScan={() => void scan()} onAddFolder={addFolder} onRemoveFolder={removeFolder} onStartTour={() => setTourOpen(true)}/>}
         {view === "epic" && <EpicStoreView/>}
         {view === "calendar" && <CalendarWishlistView onOpenInstalled={appId => { const installed = games.find(game => game.sourceId === `steam:${appId}` || game.executable.includes(`steam://rungameid/${appId}`)); if (installed) { setSelectedId(installed.id); setView("game"); } }}/ >}
       </Suspense>
@@ -367,6 +371,7 @@ function AppContent() {
     </motion.form></motion.div>}</AnimatePresence>
     {editOpen && <Suspense fallback={null}><GameEditModal game={selected} onClose={() => setEditOpen(false)} onUpdated={updated => setGames(rows => rows.map(game => game.id === updated.id ? updated : updated.isPinnedHero ? { ...game, isPinnedHero: false } : game))} onRemoved={id => { setGames(rows => rows.filter(game => game.id !== id)); setSelectedId(current => current === id ? null : current); setView("library"); }} onNotice={notify}/></Suspense>}
     {pendingLaunch && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPendingLaunch(null); }}><div className="add-modal glass-panel launch-confirm"><div className="modal-title"><h2>{pendingLaunch.title}</h2><button type="button" className="modal-close" onClick={() => setPendingLaunch(null)} aria-label={t("close")}><X size={18}/></button></div><p>{t("confirmLaunchDescription")}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setPendingLaunch(null)}>{t("cancel")}</button><button type="button" className="play-button" onClick={() => { const id = pendingLaunch.id; setPendingLaunch(null); void launch(id, true); }}>{t("playNow")}</button></div></div></div>}
+    {tourOpen && <OnboardingTour onClose={() => setTourOpen(false)}/>}
   </main>;
 }
 

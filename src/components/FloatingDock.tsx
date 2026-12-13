@@ -63,19 +63,19 @@ export default function FloatingDock({ games, selectedId, view, search, onSelect
 
   return <>
     <header className="dock-wrap" data-tauri-drag-region>
-      <nav className="floating-dock" aria-label="Navigazione principale">
+      <nav className="floating-dock" data-tour="dock" aria-label="Navigazione principale">
         <button className={`dock-brand ${view === "home" ? "active" : ""}`} onClick={() => onView("home")} aria-label={t("home")}><Gamepad2 size={19}/></button>
         <span className="dock-separator" />
         <div className="dock-recent">
           {recent.map(game => <RecentGameButton key={game.id} game={game} active={view === "game" && selectedId === game.id} onSelect={() => { onSelect(game.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}/ >)}
         </div>
         <span className="dock-separator" />
-        <button className={`dock-action ${view === "library" ? "active" : ""}`} onClick={() => onView("library")} aria-label={t("library")}><Library size={17}/></button>
+        <button className={`dock-action ${view === "library" ? "active" : ""}`} onClick={() => onView("library")} aria-label={t("library")} data-tour="library"><Library size={17}/></button>
         <button className={`dock-action ${view === "epic" ? "active" : ""}`} style={{ width: 32, height: 32 }} onClick={() => onView("epic")} aria-label={t("epicStore")}><ShoppingBag size={17}/></button>
         <button className={`dock-action ${view === "calendar" ? "active" : ""}`} style={{ width: 32, height: 32 }} onClick={() => onView("calendar")} aria-label={t("calendar")} data-gamepad-focusable="true"><CalendarDays size={17}/></button>
-        <label className="dock-search"><Search size={16}/><input aria-label={t("search")} value={search} onChange={event => onSearch(event.target.value)} placeholder={t("search")} /></label>
-        <button className="dock-action" onClick={onScan} aria-label={t("scanPc")}><ScanSearch size={17}/></button>
-        <button className="dock-action" onClick={onAdd} aria-label={t("addGame")}><Plus size={18}/></button>
+        <label className="dock-search" data-tour="search"><Search size={16}/><input aria-label={t("search")} value={search} onChange={event => onSearch(event.target.value)} placeholder={t("search")} /></label>
+        <button className="dock-action" onClick={onScan} aria-label={t("scanPc")} data-tour="scan"><ScanSearch size={17}/></button>
+        <button className="dock-action" onClick={onAdd} aria-label={t("addGame")} data-tour="add"><Plus size={18}/></button>
         <div className="relative" ref={languageMenuRef}>
           <button type="button" className={`inline-flex flex-row items-center justify-center gap-1.5 h-8 px-2.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-150 ${languageOpen ? "bg-white/15 text-white" : "bg-transparent text-white/70 hover:bg-white/10 hover:text-white"}`} onClick={() => setLanguageOpen(open => !open)} aria-label={t("language")} aria-expanded={languageOpen}>
             <Globe className="w-3.5 h-3.5 shrink-0"/><span className="text-[11px] font-medium tracking-wider leading-none">{lang.toUpperCase()}</span>
@@ -90,7 +90,7 @@ export default function FloatingDock({ games, selectedId, view, search, onSelect
             </motion.div>}
           </AnimatePresence>
         </div>
-        <button className={`dock-action ${view === "settings" ? "active" : ""}`} onClick={onSettings} aria-label={t("settings")}><Settings2 size={17}/></button>
+        <button className={`dock-action ${view === "settings" ? "active" : ""}`} onClick={onSettings} aria-label={t("settings")} data-tour="settings"><Settings2 size={17}/></button>
       </nav>
     </header>
     <div className="window-controls" data-tauri-drag-region>

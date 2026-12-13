@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,6 +33,11 @@ namespace LudexSetup
 
     internal static class Installer
     {
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool MoveFileEx(string existingFileName, string newFileName, int flags);
+
+        private const int MoveFileDelayUntilReboot = 0x4;
+
         public const string AppName = "Ludex";
         public const string Publisher = "Ludex contributors";
         public const string ManifestUrl = "https://ludex-bev.pages.dev/update/manifest.json";
@@ -404,18 +410,14 @@ namespace LudexSetup
         {
             report(Progress("remove", 5, "Closing Ludex", null));
             CloseApp();
+            WaitForAppExit();
 
             string dir = InstalledDir() ?? InstallDir;
             report(Progress("remove", 25, "Removing program files", null));
 
-            if (Directory.Exists(dir))
-            {
-                foreach (var file in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
-                    RemoveFile(file);
-                foreach (var folder in Directory.GetDirectories(dir, "*", SearchOption.AllDirectories))
-                    TryDelete(folder);
-                TryDelete(dir);
-            }
+            // Windows needs a moment to release the executable after the process exits,
+            // so retry instead of leaving the folder behind.
+            DeleteDirectoryRobust(dir);
 
             report(Progress("remove", 65, "Removing shortcuts", null));
             TryDelete(Path.Combine(DesktopDir, "Ludex.lnk"));
@@ -445,6 +447,75 @@ namespace LudexSetup
 
             await Task.Delay(250, token).ConfigureAwait(false);
             report(Progress("done", 100, "Removed", null));
+        }
+
+        private static void WaitForAppExit()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (clock.ElapsedMilliseconds < 10000)
+            {
+                if (!AppRunning()) return;
+                foreach (var process in Process.GetProcessesByName(AppName))
+                {
+                    try
+                    {
+                        if (!process.HasExited) process.Kill();
+                    }
+                    catch
+                    {
+                        // The process may already be gone.
+                    }
+                }
+                Thread.Sleep(200);
+            }
+        }
+
+        private static void DeleteDirectoryRobust(string path)
+        {
+            if (!Directory.Exists(path)) return;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (clock.ElapsedMilliseconds < 20000)
+            {
+                if (!Directory.Exists(path)) return;
+                ClearReadOnly(path);
+                try
+                {
+                    Directory.Delete(path, true);
+                    return;
+                }
+                catch
+                {
+                    // A file can still be locked by Windows: wait and retry.
+                }
+                Thread.Sleep(250);
+            }
+
+            // Last resort so that nothing stays on disk after the next restart.
+            try
+            {
+                foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
+                    MoveFileEx(file, null, MoveFileDelayUntilReboot);
+                TryDelete(path);
+            }
+            catch
+            {
+                // The folder is reported as removed even if a locked file stays.
+            }
+        }
+
+        private static void ClearReadOnly(string path)
+        {
+            try
+            {
+                foreach (var file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
+                {
+                    try { File.SetAttributes(file, FileAttributes.Normal); } catch { }
+                }
+            }
+            catch
+            {
+                // Attributes are best effort.
+            }
         }
 
         private static void RemoveFile(string path)

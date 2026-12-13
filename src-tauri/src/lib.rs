@@ -2834,6 +2834,11 @@ pub fn run() {
             if let Some(main_webview) = app.get_webview("main") {
                 harden_webview(&main_webview);
             }
+            if let Some(main_window) = app.get_webview_window("main") {
+                let _ = main_window.maximize();
+                let _ = main_window.show();
+                let _ = main_window.set_focus();
+            }
             if let Some(tray_menu_webview) = app.get_webview("tray-menu") {
                 harden_webview(&tray_menu_webview);
             }
@@ -2851,6 +2856,7 @@ pub fn run() {
                             let app = tray.app_handle();
                             if let Some(main) = app.get_webview_window("main") {
                                 let _ = main.unminimize();
+                                let _ = main.maximize();
                                 let _ = main.show();
                                 let _ = main.set_focus();
                                 restore_epic_webview(app);
