@@ -4,5 +4,6 @@
   "sha256": "b9b7e066d54319a04457ab29383fb479ee75fbfa47dc84f08cedfe7a294dc84d",
   "size": 4810754,
   "app": "Ludex.exe",
-  "notes": "Adds the Steam, Epic and GOG import and a new setup screen."
+  "notes": "Adds the Steam, Epic and GOG import and a new setup screen.",
+  "setupSize": 1456128
 }

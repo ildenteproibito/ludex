@@ -3,7 +3,7 @@ import { ArrowDownToLine, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Reveal } from '../lib/hooks'
 import { useSiteLang, type LangKey } from '../lang'
 
-type Manifest = { version: string; size: number }
+type Manifest = { version: string; size?: number; setupSize?: number }
 
 const steps: Array<{ title: LangKey; copy: LangKey }> = [
   { title: 'dlStep1t', copy: 'dlStep1c' },
@@ -14,6 +14,7 @@ const steps: Array<{ title: LangKey; copy: LangKey }> = [
 export function Download() {
   const { t } = useSiteLang()
   const [manifest, setManifest] = useState<Manifest | null>(null)
+  const [setupBytes, setSetupBytes] = useState<number | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -30,7 +31,23 @@ export function Download() {
     }
   }, [])
 
-  const size = manifest && manifest.size > 0 ? (manifest.size / 1048576).toFixed(1) + ' MB' : '—'
+  useEffect(() => {
+    let alive = true
+    fetch('/download/Ludex-Setup.exe', { method: 'HEAD', cache: 'no-store' })
+      .then((response) => {
+        const length = Number(response.headers.get('content-length'))
+        if (alive && response.ok && length > 0) setSetupBytes(length)
+      })
+      .catch(() => {
+        // The size from the manifest is the fallback.
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const bytes = setupBytes ?? (manifest && manifest.setupSize ? manifest.setupSize : 0)
+  const size = bytes > 0 ? (bytes / 1048576).toFixed(2) + ' MB' : '—'
 
   return (
     <section className="section download" id="download">
