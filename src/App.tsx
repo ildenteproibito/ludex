@@ -7,6 +7,7 @@ import { Features } from './components/Features'
 import { OpenSource } from './components/OpenSource'
 import { Footer } from './components/Footer'
 import { CommandPalette } from './components/CommandPalette'
+import { LegalSheet } from './components/LegalSheet'
 import { SiteLangProvider } from './lang'
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
       </main>
       <Footer />
       <CommandPalette />
+      <LegalSheet />
     </SiteLangProvider>
   )
 }

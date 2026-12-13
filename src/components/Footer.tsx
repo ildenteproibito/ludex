@@ -10,6 +10,7 @@ import {
 } from '../site'
 import { Reveal, useSpotlight } from '../lib/hooks'
 import { useSiteLang, type LangKey } from '../lang'
+import { getLegalDoc } from '../legal'
 
 const productLinks: Array<[LangKey, string]> = [
   ['library', '#library'],
@@ -27,7 +28,7 @@ const projectLinks: Array<[LangKey, string]> = HAS_REPO
   : []
 
 export function Footer() {
-  const { t } = useSiteLang()
+  const { t, lang } = useSiteLang()
   const glow = useSpotlight<HTMLElement>()
   const [copied, setCopied] = useState(false)
 
@@ -164,6 +165,11 @@ export function Footer() {
         <div className="footer-bottom">
           <span>© 2026 Ludex contributors · MIT</span>
           <span className="footer-legal">{t('footerLegal')}</span>
+          <nav className="footer-legal-links" aria-label={t('legalFooter')}>
+            <a href="#privacy">{getLegalDoc(lang, 'privacy').title}</a>
+            <a href="#terms">{getLegalDoc(lang, 'terms').title}</a>
+            <a href="#cookies">{getLegalDoc(lang, 'cookies').title}</a>
+          </nav>
           <a className="footer-top-link" href="#top">
             {t('footerTop')} <ArrowUp size={14} />
           </a>

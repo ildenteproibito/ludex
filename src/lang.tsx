@@ -131,6 +131,14 @@ const en = {
   statusPre: 'Status: pre-release',
   footerGithub: 'GitHub',
   footerIssues: 'Issues',
+  legalClose: 'Close',
+  legalSearch: 'Search in this document…',
+  legalUpdated: 'Last updated',
+  legalClear: 'Delete local data',
+  legalCleared: 'Local data deleted',
+  legalNoResults: 'No section matches.',
+  legalContents: 'Contents',
+  legalFooter: 'Legal',
 } as const
 
 export type LangKey = keyof typeof en
@@ -184,6 +192,9 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     footerProduct: 'Prodotto', footerProject: 'Progetto', footerClone: 'Clona', footerCopy: 'Clicca per copiare il comando', footerCopied: 'Comando copiato',
     footerTop: 'Torna su', footerLegal: 'Nomi dei giochi e copertine appartengono ai rispettivi proprietari. Nessun legame con Valve, Epic Games, CD Projekt o Microsoft.',
     mitLicense: 'Licenza MIT', statusPre: 'Stato: pre-release', footerGithub: 'GitHub', footerIssues: 'Issue',
+    legalClose: 'Chiudi', legalSearch: 'Cerca in questo documento…', legalUpdated: 'Ultimo aggiornamento',
+    legalClear: 'Cancella dati locali', legalCleared: 'Dati locali cancellati', legalNoResults: 'Nessuna sezione trovata.',
+    legalContents: 'Indice', legalFooter: 'Note legali',
   },
   es: {
     skip: 'Ir al contenido', library: 'Biblioteca', screens: 'Pantallas', features: 'Funciones', openSource: 'Código abierto', search: 'Buscar',
@@ -232,6 +243,9 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     footerProduct: 'Producto', footerProject: 'Proyecto', footerClone: 'Clonar', footerCopy: 'Haz clic para copiar el comando', footerCopied: 'Comando copiado',
     footerTop: 'Volver arriba', footerLegal: 'Los nombres y las carátulas pertenecen a sus dueños. Sin relación con Valve, Epic Games, CD Projekt ni Microsoft.',
     mitLicense: 'Licencia MIT', statusPre: 'Estado: pre-release', footerGithub: 'GitHub', footerIssues: 'Issues',
+    legalClose: 'Cerrar', legalSearch: 'Buscar en este documento…', legalUpdated: 'Última actualización',
+    legalClear: 'Borrar datos locales', legalCleared: 'Datos locales borrados', legalNoResults: 'Ninguna sección coincide.',
+    legalContents: 'Índice', legalFooter: 'Legal',
   },
   fr: {
     skip: 'Aller au contenu', library: 'Bibliothèque', screens: 'Écrans', features: 'Fonctions', openSource: 'Open source', search: 'Rechercher',
@@ -280,6 +294,9 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     footerProduct: 'Produit', footerProject: 'Projet', footerClone: 'Cloner', footerCopy: 'Cliquez pour copier la commande', footerCopied: 'Commande copiée',
     footerTop: 'Retour en haut', footerLegal: 'Les noms et les jaquettes appartiennent à leurs propriétaires. Aucun lien avec Valve, Epic Games, CD Projekt ou Microsoft.',
     mitLicense: 'Licence MIT', statusPre: 'Statut : pré-version', footerGithub: 'GitHub', footerIssues: 'Issues',
+    legalClose: 'Fermer', legalSearch: 'Rechercher dans ce document…', legalUpdated: 'Dernière mise à jour',
+    legalClear: 'Supprimer les données locales', legalCleared: 'Données locales supprimées', legalNoResults: 'Aucune section ne correspond.',
+    legalContents: 'Sommaire', legalFooter: 'Mentions légales',
   },
 }
 
