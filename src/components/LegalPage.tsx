@@ -38,9 +38,6 @@ export function LegalPage({ id }: { id: LegalId }) {
         <a className="legal-back" href="/">
           <ArrowLeft size={14} /> {t('backToSite')}
         </a>
-        <span className="eyebrow eyebrow-pill">
-          <span className="dot-live" /> {t('legalFooter')}
-        </span>
         <h1>{doc.title}</h1>
         <p className="legal-lead">{doc.lead}</p>
         <span className="legal-updated">
