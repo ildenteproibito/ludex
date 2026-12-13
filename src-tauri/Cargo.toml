@@ -1,0 +1,37 @@
+[package]
+name = "ludex"
+version = "0.3.0"
+description = "Ludex, a cinematic desktop game library"
+authors = ["Ludex contributors"]
+edition = "2024"
+
+[lib]
+name = "ludex_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "tray-icon", "unstable"] }
+tauri-plugin-dialog = "2"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+directories = "6"
+anyhow = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "fs", "macros", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "=0.39.1"
+windows = { version = "0.62", features = ["Win32_Foundation"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+incremental = false

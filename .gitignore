@@ -1,0 +1,17 @@
+/target
+/target-release-alt
+/node_modules
+/dist
+/release
+/archive
+/setup/bin
+/setup/obj
+/setup/lib
+/src-tauri/target
+/src-tauri/gen
+/tsconfig.tsbuildinfo
+*.log
+/data
+*.db
+*.db-shm
+*.db-wal

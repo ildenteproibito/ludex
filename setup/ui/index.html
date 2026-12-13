@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ludex Setup</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="frame">
+    <header class="bar" id="bar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><img class="brand-icon" src="icon.png" alt=""></span>
+        <span class="name">Ludex</span>
+        <span class="tag" id="modeTag">Setup</span>
+      </div>
+      <div class="winctl">
+        <button class="win" id="minBtn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 10 10" width="10" height="10"><rect x="1" y="6.4" width="8" height="1.2" fill="currentColor"/></svg>
+        </button>
+        <button class="win danger" id="closeBtn" title="Close" aria-label="Close">
+          <svg viewBox="0 0 10 10" width="10" height="10"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="steps" id="steps" aria-label="Steps">
+      <span class="step-item is-active" data-step="welcome"><i>1</i>Welcome</span>
+      <span class="step-item" data-step="options"><i>2</i>Options</span>
+      <span class="step-item" data-step="progress"><i>3</i>Install</span>
+      <span class="step-item" data-step="done"><i>4</i>Finish</span>
+    </nav>
+
+    <main class="pane">
+      <section class="step is-active" data-screen="welcome">
+        <div class="hero">
+          <div class="logo" aria-hidden="true">
+            <img class="brand-icon" src="icon.png" alt="">
+          </div>
+          <div>
+            <p class="eyebrow">Desktop app for Windows</p>
+            <h1>Install Ludex</h1>
+            <p class="lead">Your game library, one window, no account. The setup copies the app, adds the shortcuts and keeps the uninstall entry ready.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <span class="card-top">Version</span>
+            <b id="cardVersion">Latest</b>
+            <span class="card-note" id="cardSize">Downloads the latest release</span>
+          </div>
+          <div class="card">
+            <span class="card-top">Your files</span>
+            <b id="cardDir">Default folder</b>
+            <span class="card-note">No administrator rights</span>
+          </div>
+        </div>
+        <ul class="points" id="existingNote" hidden>
+          <li>Ludex is already installed. Running the setup again repairs it and keeps your library.</li>
+        </ul>
+      </section>
+
+      <section class="step" data-screen="options">
+        <h2>Where should Ludex go?</h2>
+        <p class="lead">Pick a folder. The app keeps your library in your Windows user folder, so updates never touch your data.</p>
+
+        <label class="field">
+          <span>Install folder</span>
+          <div class="field-row">
+            <input id="dirInput" type="text" spellcheck="false" autocomplete="off">
+            <button class="btn ghost" id="browseBtn" type="button">Browse</button>
+          </div>
+        </label>
+
+        <div class="toggles">
+          <label class="toggle">
+            <input type="checkbox" id="optDesktop" checked>
+            <span class="switch" aria-hidden="true"></span>
+            <span class="toggle-text"><b>Desktop shortcut</b><small>Start Ludex from the desktop.</small></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="optStartMenu" checked>
+            <span class="switch" aria-hidden="true"></span>
+            <span class="toggle-text"><b>Start menu entry</b><small>Find Ludex in the Start menu.</small></span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="optAutoStart">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="toggle-text"><b>Start with Windows</b><small>Ludex opens with your session.</small></span>
+          </label>
+        </div>
+
+        <p class="notice" id="optionsNotice" hidden>
+          <span class="dot"></span>
+          <span>Ludex is running. The setup closes it before it replaces the files.</span>
+        </p>
+      </section>
+
+      <section class="step" data-screen="progress">
+        <div class="install-head">
+          <p class="eyebrow" id="phaseLabel">Preparing</p>
+          <h2 id="phaseTitle">Getting Ludex ready</h2>
+          <p class="lead" id="phaseDetail">Reading the latest release</p>
+        </div>
+
+        <ol class="stages" id="stages">
+          <li class="stage" data-stage="download">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div><b>Download</b><small>Package from the server</small></div>
+          </li>
+          <li class="stage" data-stage="verify">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div><b>Check the signature</b><small>SHA-256 of the package</small></div>
+          </li>
+          <li class="stage" data-stage="extract">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div><b>Copy the files</b><small>Into your user folder</small></div>
+          </li>
+          <li class="stage" data-stage="finalize">
+            <span class="stage-dot" aria-hidden="true"></span>
+            <div><b>Shortcuts</b><small>Desktop, Start menu, uninstall</small></div>
+          </li>
+        </ol>
+
+        <div class="install-meter">
+          <div class="pbar big"><span id="barFill"></span></div>
+          <div class="meter-row">
+            <b id="pct">0%</b>
+            <span id="speed">Starting</span>
+          </div>
+        </div>
+
+        <ul class="log" id="logList"></ul>
+        <p class="notice error" id="errorNote" hidden></p>
+      </section>
+
+      <section class="step" data-screen="done">
+        <div class="done">
+          <div class="check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <p class="eyebrow" id="doneEyebrow">Installed</p>
+            <h1 id="doneTitle">Ludex is ready</h1>
+            <p class="lead" id="doneDetail">Start it from the desktop shortcut.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card"><span class="card-top">Version</span><b id="doneVersion">—</b></div>
+          <div class="card"><span class="card-top">Folder</span><b class="mono" id="doneDir">—</b></div>
+        </div>
+        <p class="notice" id="testNote" hidden><span class="dot"></span><span>Test mode: no shortcuts and no registry entries were written.</span></p>
+      </section>
+
+      <section class="step" data-screen="uninstall">
+        <div class="hero">
+          <div class="logo" aria-hidden="true">
+            <img class="brand-icon" src="icon.png" alt="">
+          </div>
+          <div>
+            <p class="eyebrow">Remove the app</p>
+            <h1>Uninstall Ludex</h1>
+            <p class="lead">This removes the program, the shortcuts and the entry in the Windows settings.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card"><span class="card-top">Version</span><b id="unVersion">—</b></div>
+          <div class="card"><span class="card-top">Folder</span><b class="mono" id="unDir">—</b></div>
+        </div>
+        <label class="toggle line">
+          <input type="checkbox" id="optData">
+          <span class="switch" aria-hidden="true"></span>
+          <span class="toggle-text"><b>Delete my Ludex data too</b><small>Covers covers, notes, favorites and play time in AppData.</small></span>
+        </label>
+        <p class="notice"><span class="dot"></span><span>Leave the box empty to keep your library for a later install.</span></p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span class="foot-note" id="footNote">MIT licensed. No account, no ads.</span>
+      <div class="foot-actions">
+        <button class="btn ghost" id="backBtn" type="button" hidden>Back</button>
+        <button class="btn ghost" id="cancelBtn" type="button" hidden>Cancel</button>
+        <button class="btn primary" id="nextBtn" type="button">Continue</button>
+      </div>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
