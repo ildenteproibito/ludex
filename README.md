@@ -28,7 +28,7 @@
 ---
 
 <p align="center">
-  <img src="public/screens/home.png" alt="Ludex website hero with a real screenshot of the launcher home" width="100%" />
+  <img src="public/screens/home.png" alt="Ludex home screen in the lime theme with the Coloring Game 5 banner and the recently added row" width="100%" />
 </p>
 
 ## Overview
@@ -66,9 +66,13 @@ empty result is never a broken filter.
 | --- | --- |
 | ![Game page](public/screens/game.png) | ![Library](public/screens/library.png) |
 
-| Release calendar | Store |
+| Release calendar | Settings |
 | --- | --- |
-| ![Release calendar](public/screens/calendar.png) | ![Store](public/screens/store.png) |
+| ![Release calendar](public/screens/calendar.png) | ![Settings](public/screens/settings.png) |
+
+| Store |
+| --- |
+| ![Store](public/screens/store.png) |
 
 ## Tech stack
 
@@ -79,7 +83,7 @@ empty result is never a broken filter.
 | Build tool | Vite 6 |
 | Icons | Lucide |
 | Styling | Hand-written CSS with design tokens |
-| Assets | WebP screenshots and covers |
+| Assets | PNG screenshots and covers |
 
 No UI framework, CSS-in-JS library or animation package. The site is a static build with no
 backend, no account system and no data API.
