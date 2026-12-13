@@ -1,6 +1,6 @@
 import type { Lang } from './lang'
 
-export type LegalId = 'privacy' | 'terms' | 'cookies'
+export type LegalId = 'privacy' | 'terms' | 'cookies' | 'dmca'
 
 export interface LegalSection {
   id: string
@@ -16,7 +16,20 @@ export interface LegalDoc {
   sections: LegalSection[]
 }
 
-export const legalIds: LegalId[] = ['privacy', 'terms', 'cookies']
+export const legalIds: LegalId[] = ['privacy', 'terms', 'cookies', 'dmca']
+
+export const legalPaths: Record<LegalId, string> = {
+  privacy: '/privacy',
+  terms: '/terms',
+  cookies: '/cookies',
+  dmca: '/dmca',
+}
+
+export function legalIdFromPath(path: string): LegalId | null {
+  const clean = path.replace(/\/+$/, '').toLowerCase()
+  const found = (Object.keys(legalPaths) as LegalId[]).find((id) => legalPaths[id] === clean)
+  return found ?? null
+}
 
 const en: Record<LegalId, LegalDoc> = {
   privacy: {
@@ -58,6 +71,20 @@ const en: Record<LegalId, LegalDoc> = {
       { id: 'ads', title: 'Analytics and advertising', body: ['No analytics, no advertising, no profiling. No data is sold or shared.'] },
       { id: 'manage', title: 'How to delete them', body: ['Use the button below, or clear the site data from your browser settings. You can also open the same page in a private window: nothing is kept after you close it.'] },
       { id: 'changes', title: 'Changes', body: ['If the site starts to use cookies, this page is updated before the change.'] },
+    ],
+  },
+  dmca: {
+    title: 'DMCA and copyright',
+    lead: 'How to report content that infringes a copyright, and what happens after a report.',
+    updated: '13 December 2026',
+    sections: [
+      { id: 'scope', title: 'What this page covers', body: ['Ludex is a free, open-source project. It does not host game files, ROMs, cracks or full game assets. Covers, titles and screenshots are shown only to identify a game, and they belong to their owners.'] },
+      { id: 'notice', title: 'How to send a notice', body: ['Open a public issue in the GitHub repository with the title “DMCA” and the elements below. The issue is public: do not put private data in it. The maintainer answers in the same issue.'] },
+      { id: 'elements', title: 'What the notice must contain', list: ['The copyrighted work you own or represent.', 'The exact address (URL) on this site that you want to report.', 'A public channel where we can answer, such as your GitHub account.', 'A statement that you believe in good faith that the use is not authorised.', 'A statement that the information is accurate.', 'Your name or pseudonym as a signature.'] },
+      { id: 'action', title: 'What we do', body: ['We check the address. If the report is complete, we remove or limit the content while we check the details, and we answer in the issue.'] },
+      { id: 'counter', title: 'Counter-notice', body: ['If your content was removed by mistake, open an issue with the title “DMCA counter-notice” and explain why. We look at it and restore the content when the reasons hold.'] },
+      { id: 'repeat', title: 'Repeat cases', body: ['Links to material that clearly infringes a copyright are removed and are not restored.'] },
+      { id: 'law', title: 'Legal note', body: ['This page is not legal advice. The law of your country can ask for more than the steps above.'] },
     ],
   },
 }
@@ -104,6 +131,20 @@ const it: Record<LegalId, LegalDoc> = {
       { id: 'changes', title: 'Modifiche', body: ['Se il sito inizierà a usare cookie, questa pagina sarà aggiornata prima del cambiamento.'] },
     ],
   },
+  dmca: {
+    title: 'DMCA e diritto d’autore',
+    lead: 'Come segnalare contenuti che violano il diritto d’autore e cosa succede dopo la segnalazione.',
+    updated: '13 dicembre 2026',
+    sections: [
+      { id: 'scope', title: 'Cosa riguarda questa pagina', body: ['Ludex è un progetto gratuito e open source. Non ospita file di gioco, ROM, crack o asset completi. Copertine, titoli e screenshot servono solo a identificare un gioco e appartengono ai loro proprietari.'] },
+      { id: 'notice', title: 'Come inviare una segnalazione', body: ['Apri una issue pubblica nel repository GitHub con il titolo “DMCA” e gli elementi qui sotto. La issue è pubblica: non inserire dati privati. Il maintainer risponde nella stessa issue.'] },
+      { id: 'elements', title: 'Cosa deve contenere la segnalazione', list: ['L’opera protetta che possiedi o rappresenti.', 'L’indirizzo esatto (URL) su questo sito che vuoi segnalare.', 'Un canale pubblico per la risposta, per esempio il tuo account GitHub.', 'Una dichiarazione che credi in buona fede che l’uso non sia autorizzato.', 'Una dichiarazione che le informazioni sono accurate.', 'Il tuo nome o pseudonimo come firma.'] },
+      { id: 'action', title: 'Cosa facciamo', body: ['Controlliamo l’indirizzo. Se la segnalazione è completa, rimuoviamo o limitiamo il contenuto mentre verifichiamo i dettagli, e rispondiamo nella issue.'] },
+      { id: 'counter', title: 'Contro-segnalazione', body: ['Se il tuo contenuto è stato rimosso per errore, apri una issue con il titolo “DMCA contro-segnalazione” e spiega il motivo. La esaminiamo e ripristiniamo il contenuto quando le ragioni sono valide.'] },
+      { id: 'repeat', title: 'Casi ripetuti', body: ['I link a materiale che viola chiaramente il diritto d’autore vengono rimossi e non ripristinati.'] },
+      { id: 'law', title: 'Nota legale', body: ['Questa pagina non è un parere legale. La legge del tuo paese può chiedere più passi di quelli indicati.'] },
+    ],
+  },
 }
 
 const es: Record<LegalId, LegalDoc> = {
@@ -148,6 +189,20 @@ const es: Record<LegalId, LegalDoc> = {
       { id: 'changes', title: 'Cambios', body: ['Si el sitio empieza a usar cookies, esta página se actualiza antes del cambio.'] },
     ],
   },
+  dmca: {
+    title: 'DMCA y derechos de autor',
+    lead: 'Cómo reportar contenido que infringe un derecho de autor y qué pasa después del reporte.',
+    updated: '13 de diciembre de 2026',
+    sections: [
+      { id: 'scope', title: 'Qué cubre esta página', body: ['Ludex es un proyecto gratuito y de código abierto. No aloja archivos de juego, ROM, cracks ni recursos completos. Las carátulas, los títulos y las capturas solo sirven para identificar un juego y pertenecen a sus dueños.'] },
+      { id: 'notice', title: 'Cómo enviar un aviso', body: ['Abre un issue público en el repositorio de GitHub con el título “DMCA” y los elementos de abajo. El issue es público: no pongas datos privados. El maintainer responde en el mismo issue.'] },
+      { id: 'elements', title: 'Qué debe contener el aviso', list: ['La obra protegida que posees o representas.', 'La dirección exacta (URL) en este sitio que quieres reportar.', 'Un canal público para la respuesta, por ejemplo tu cuenta de GitHub.', 'Una declaración de que crees de buena fe que el uso no está autorizado.', 'Una declaración de que la información es exacta.', 'Tu nombre o seudónimo como firma.'] },
+      { id: 'action', title: 'Qué hacemos', body: ['Revisamos la dirección. Si el reporte está completo, quitamos o limitamos el contenido mientras comprobamos los detalles, y respondemos en el issue.'] },
+      { id: 'counter', title: 'Contra-notificación', body: ['Si tu contenido se quitó por error, abre un issue con el título “DMCA contra-notificación” y explica el motivo. Lo revisamos y restauramos el contenido cuando las razones son válidas.'] },
+      { id: 'repeat', title: 'Casos repetidos', body: ['Los enlaces a material que infringe claramente un derecho de autor se quitan y no se restauran.'] },
+      { id: 'law', title: 'Nota legal', body: ['Esta página no es asesoría legal. La ley de tu país puede pedir más pasos que los indicados.'] },
+    ],
+  },
 }
 
 const fr: Record<LegalId, LegalDoc> = {
@@ -190,6 +245,20 @@ const fr: Record<LegalId, LegalDoc> = {
       { id: 'ads', title: 'Statistiques et publicité', body: ['Aucune statistique, aucune publicité, aucun profilage. Aucune donnée n’est vendue ni partagée.'] },
       { id: 'manage', title: 'Comment les effacer', body: ['Utilisez le bouton ci-dessous, ou effacez les données du site dans les réglages du navigateur. Vous pouvez aussi ouvrir la page en fenêtre privée : rien ne reste à la fermeture.'] },
       { id: 'changes', title: 'Modifications', body: ['Si le site commence à utiliser des cookies, cette page sera mise à jour avant le changement.'] },
+    ],
+  },
+  dmca: {
+    title: 'DMCA et droit d’auteur',
+    lead: 'Comment signaler un contenu qui enfreint un droit d’auteur, et ce qui se passe après le signalement.',
+    updated: '13 décembre 2026',
+    sections: [
+      { id: 'scope', title: 'Ce que couvre cette page', body: ['Ludex est un projet gratuit et open source. Il n’héberge pas de fichiers de jeu, de ROM, de cracks ou d’assets complets. Les jaquettes, les titres et les captures servent seulement à identifier un jeu et appartiennent à leurs propriétaires.'] },
+      { id: 'notice', title: 'Comment envoyer un signalement', body: ['Ouvrez une issue publique dans le dépôt GitHub avec le titre « DMCA » et les éléments ci-dessous. L’issue est publique : n’y mettez pas de données privées. Le maintainer répond dans la même issue.'] },
+      { id: 'elements', title: 'Ce que le signalement doit contenir', list: ['L’œuvre protégée que vous possédez ou représentez.', 'L’adresse exacte (URL) sur ce site que vous signalez.', 'Un canal public pour la réponse, par exemple votre compte GitHub.', 'Une déclaration que vous croyez de bonne foi que l’usage n’est pas autorisé.', 'Une déclaration que les informations sont exactes.', 'Votre nom ou pseudonyme comme signature.'] },
+      { id: 'action', title: 'Ce que nous faisons', body: ['Nous vérifions l’adresse. Si le signalement est complet, nous retirons ou limitons le contenu pendant la vérification, et nous répondons dans l’issue.'] },
+      { id: 'counter', title: 'Contre-signalement', body: ['Si votre contenu a été retiré par erreur, ouvrez une issue avec le titre « DMCA contre-signalement » et expliquez pourquoi. Nous l’examinons et rétablissons le contenu quand les raisons sont valables.'] },
+      { id: 'repeat', title: 'Cas répétés', body: ['Les liens vers du contenu qui enfreint clairement un droit d’auteur sont retirés et ne sont pas rétablis.'] },
+      { id: 'law', title: 'Note légale', body: ['Cette page n’est pas un avis juridique. La loi de votre pays peut demander plus que les étapes ci-dessus.'] },
     ],
   },
 }

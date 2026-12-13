@@ -10,7 +10,7 @@ import {
 } from '../site'
 import { Reveal, useSpotlight } from '../lib/hooks'
 import { useSiteLang, type LangKey } from '../lang'
-import { getLegalDoc } from '../legal'
+import { getLegalDoc, legalIds, legalPaths } from '../legal'
 
 const productLinks: Array<[LangKey, string]> = [
   ['library', '#library'],
@@ -166,9 +166,11 @@ export function Footer() {
           <span>© 2026 Ludex contributors · MIT</span>
           <span className="footer-legal">{t('footerLegal')}</span>
           <nav className="footer-legal-links" aria-label={t('legalFooter')}>
-            <a href="#privacy">{getLegalDoc(lang, 'privacy').title}</a>
-            <a href="#terms">{getLegalDoc(lang, 'terms').title}</a>
-            <a href="#cookies">{getLegalDoc(lang, 'cookies').title}</a>
+            {legalIds.map((id) => (
+              <a key={id} href={legalPaths[id]}>
+                {getLegalDoc(lang, id).title}
+              </a>
+            ))}
           </nav>
           <a className="footer-top-link" href="#top">
             {t('footerTop')} <ArrowUp size={14} />

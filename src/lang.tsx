@@ -139,6 +139,7 @@ const en = {
   legalNoResults: 'No section matches.',
   legalContents: 'Contents',
   legalFooter: 'Legal',
+  backToSite: 'Back to the site',
 } as const
 
 export type LangKey = keyof typeof en
@@ -194,7 +195,7 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     mitLicense: 'Licenza MIT', statusPre: 'Stato: pre-release', footerGithub: 'GitHub', footerIssues: 'Issue',
     legalClose: 'Chiudi', legalSearch: 'Cerca in questo documento…', legalUpdated: 'Ultimo aggiornamento',
     legalClear: 'Cancella dati locali', legalCleared: 'Dati locali cancellati', legalNoResults: 'Nessuna sezione trovata.',
-    legalContents: 'Indice', legalFooter: 'Note legali',
+    legalContents: 'Indice', legalFooter: 'Note legali', backToSite: 'Torna al sito',
   },
   es: {
     skip: 'Ir al contenido', library: 'Biblioteca', screens: 'Pantallas', features: 'Funciones', openSource: 'Código abierto', search: 'Buscar',
@@ -245,7 +246,7 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     mitLicense: 'Licencia MIT', statusPre: 'Estado: pre-release', footerGithub: 'GitHub', footerIssues: 'Issues',
     legalClose: 'Cerrar', legalSearch: 'Buscar en este documento…', legalUpdated: 'Última actualización',
     legalClear: 'Borrar datos locales', legalCleared: 'Datos locales borrados', legalNoResults: 'Ninguna sección coincide.',
-    legalContents: 'Índice', legalFooter: 'Legal',
+    legalContents: 'Índice', legalFooter: 'Legal', backToSite: 'Volver al sitio',
   },
   fr: {
     skip: 'Aller au contenu', library: 'Bibliothèque', screens: 'Écrans', features: 'Fonctions', openSource: 'Open source', search: 'Rechercher',
@@ -296,7 +297,7 @@ const dict: Record<Lang, Record<LangKey, string>> = {
     mitLicense: 'Licence MIT', statusPre: 'Statut : pré-version', footerGithub: 'GitHub', footerIssues: 'Issues',
     legalClose: 'Fermer', legalSearch: 'Rechercher dans ce document…', legalUpdated: 'Dernière mise à jour',
     legalClear: 'Supprimer les données locales', legalCleared: 'Données locales supprimées', legalNoResults: 'Aucune section ne correspond.',
-    legalContents: 'Sommaire', legalFooter: 'Mentions légales',
+    legalContents: 'Sommaire', legalFooter: 'Mentions légales', backToSite: 'Retour au site',
   },
 }
 

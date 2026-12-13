@@ -7,24 +7,32 @@ import { Features } from './components/Features'
 import { OpenSource } from './components/OpenSource'
 import { Footer } from './components/Footer'
 import { CommandPalette } from './components/CommandPalette'
-import { LegalSheet } from './components/LegalSheet'
+import { LegalPage } from './components/LegalPage'
 import { SiteLangProvider } from './lang'
+import { legalIdFromPath } from './legal'
 
 export default function App() {
+  const legalId = legalIdFromPath(window.location.pathname)
+
   return (
     <SiteLangProvider>
-      <Nav />
-      <main id="main">
-        <Hero />
-        <Marquee />
-        <LibraryDemo />
-        <FeatureTabs />
-        <Features />
-        <OpenSource />
-      </main>
-      <Footer />
-      <CommandPalette />
-      <LegalSheet />
+      {legalId ? (
+        <LegalPage id={legalId} />
+      ) : (
+        <>
+          <Nav />
+          <main id="main">
+            <Hero />
+            <Marquee />
+            <LibraryDemo />
+            <FeatureTabs />
+            <Features />
+            <OpenSource />
+          </main>
+          <Footer />
+          <CommandPalette />
+        </>
+      )}
     </SiteLangProvider>
   )
 }
