@@ -12,9 +12,6 @@ import { SiteLangProvider } from './lang'
 export default function App() {
   return (
     <SiteLangProvider>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
       <Nav />
       <main id="main">
         <Hero />

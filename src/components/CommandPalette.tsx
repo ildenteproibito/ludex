@@ -1,42 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Copy, Search } from 'lucide-react'
+import { useSiteLang, type LangKey } from '../lang'
 import { CLONE_COMMAND, HAS_REPO, ISSUES_URL, REPO_LABEL, REPO_URL } from '../site'
 
 type Item = {
-  label: string
-  hint: string
+  label: LangKey
+  hint: LangKey
   target?: string
   external?: string
   copy?: string
-  kind: string
+  kind: 'kindSection' | 'kindLink' | 'kindAction'
 }
 
-const items: Item[] = [
-  { label: 'Library demo', hint: 'One shelf for every store', target: '#library', kind: 'Section' },
-  { label: 'Launcher screens', hint: 'Game page, calendar, store, friends', target: '#screens', kind: 'Section' },
-  { label: 'Features', hint: 'What is inside the app', target: '#features', kind: 'Section' },
-  { label: 'Open source', hint: 'MIT license and repository status', target: '#open-source', kind: 'Section' },
-  ...(HAS_REPO
-    ? [
-        { label: 'Star the repository', hint: REPO_LABEL, external: REPO_URL, kind: 'Link' },
-        { label: 'Clone command', hint: 'Copy git clone to clipboard', copy: CLONE_COMMAND, kind: 'Action' },
-        { label: 'Report an issue', hint: 'Open the issues page', external: ISSUES_URL, kind: 'Link' },
-      ]
-    : []),
+const baseItems: Item[] = [
+  { label: 'pLibrary', hint: 'pLibraryHint', target: '#library', kind: 'kindSection' },
+  { label: 'pScreens', hint: 'pScreensHint', target: '#screens', kind: 'kindSection' },
+  { label: 'pFeatures', hint: 'pFeaturesHint', target: '#features', kind: 'kindSection' },
+  { label: 'pSource', hint: 'pSourceHint', target: '#open-source', kind: 'kindSection' },
+]
+
+const repoItems: Item[] = [
+  { label: 'pStar', hint: 'pStarHint', external: REPO_URL, kind: 'kindLink' },
+  { label: 'pClone', hint: 'pCloneHint', copy: CLONE_COMMAND, kind: 'kindAction' },
+  { label: 'pIssue', hint: 'pIssueHint', external: ISSUES_URL, kind: 'kindLink' },
 ]
 
 export function CommandPalette() {
+  const { t } = useSiteLang()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const [copied, setCopied] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const items = HAS_REPO ? [...baseItems, ...repoItems] : baseItems
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return items
-    return items.filter((item) => `${item.label} ${item.hint}`.toLowerCase().includes(q))
-  }, [query])
+    return items.filter((item) => `${t(item.label)} ${t(item.hint)} ${REPO_LABEL}`.toLowerCase().includes(q))
+  }, [items, query, t])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -104,15 +106,15 @@ export function CommandPalette() {
   if (!open) return null
 
   return (
-    <div className="palette" role="dialog" aria-modal="true" aria-label="Quick search">
-      <button type="button" className="palette-backdrop" onClick={() => setOpen(false)} aria-label="Close search" />
+    <div className="palette" role="dialog" aria-modal="true" aria-label={t('search')}>
+      <button type="button" className="palette-backdrop" onClick={() => setOpen(false)} aria-label={t('paletteToggle')} />
       <div className="palette-panel">
         <div className="palette-input">
           <Search size={17} />
           <input
             ref={inputRef}
             value={query}
-            placeholder="Jump to a section, copy the clone command…"
+            placeholder={t('palettePlaceholder')}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown') {
@@ -138,26 +140,26 @@ export function CommandPalette() {
               onMouseEnter={() => setCursor(index)}
               onClick={() => run(item)}
             >
-              <span className="palette-kind">{item.kind}</span>
+              <span className="palette-kind">{t(item.kind)}</span>
               <span className="palette-copy">
-                <strong>{copied && item.copy ? 'Copied to clipboard' : item.label}</strong>
-                <span>{item.hint}</span>
+                <strong>{copied && item.copy ? t('paletteCopied') : t(item.label)}</strong>
+                <span>{t(item.hint)}</span>
               </span>
               {item.copy ? <Copy size={14} /> : <ArrowRight size={14} />}
             </button>
           ))}
-          {results.length === 0 && <p className="palette-empty">Nothing matches “{query}”.</p>}
+          {results.length === 0 && <p className="palette-empty">{t('paletteEmpty')}</p>}
         </div>
 
         <div className="palette-foot">
           <span>
-            <kbd>↑</kbd> <kbd>↓</kbd> navigate
+            <kbd>↑</kbd> <kbd>↓</kbd> {t('paletteNav')}
           </span>
           <span>
-            <kbd>↵</kbd> open
+            <kbd>↵</kbd> {t('paletteOpen')}
           </span>
           <span>
-            <kbd>Ctrl</kbd> <kbd>K</kbd> toggle
+            <kbd>Ctrl</kbd> <kbd>K</kbd> {t('paletteToggle')}
           </span>
         </div>
       </div>

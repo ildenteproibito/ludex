@@ -18,11 +18,11 @@ const productLinks: Array<[LangKey, string]> = [
   ['openSource', '#open-source'],
 ]
 
-const projectLinks: Array<[string, string]> = HAS_REPO
+const projectLinks: Array<[LangKey, string]> = HAS_REPO
   ? [
-      ['GitHub', REPO_URL],
-      ['Issues', ISSUES_URL],
-      ['MIT License', LICENSE_URL],
+      ['footerGithub', REPO_URL],
+      ['footerIssues', ISSUES_URL],
+      ['mitLicense', LICENSE_URL],
     ]
   : []
 
@@ -126,11 +126,11 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {label}
+                  {t(label)}
                   <ArrowUpRight size={12} />
                 </a>
               ))}
-              <span className="footer-text">Status: pre-release</span>
+              <span className="footer-text">{t('statusPre')}</span>
             </nav>
 
             <div className="footer-terminal">

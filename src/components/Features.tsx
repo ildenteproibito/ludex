@@ -1,60 +1,36 @@
 import { CalendarDays, Library, Search, Sparkles, Store, Users } from 'lucide-react'
 import { Reveal } from '../lib/hooks'
+import { useSiteLang, type LangKey } from '../lang'
 
-const features = [
-  {
-    icon: Library,
-    title: 'Unified library',
-    copy: 'Steam, Epic, GOG and Xbox on a single shelf. Sort by name or playtime, filter by store, launch with one click.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Full game pages',
-    copy: 'Hero art, a media gallery, HowLongToBeat times, system requirements and your own notes for each game.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Release calendar',
-    copy: 'Keep upcoming games on a wishlist with release dates, prices and a countdown for each one.',
-  },
-  {
-    icon: Users,
-    title: 'Friends bar',
-    copy: 'Friend avatars sit in the top bar, so you can see who is around while you browse your library.',
-  },
-  {
-    icon: Search,
-    title: 'Quick search',
-    copy: 'One search field for the whole library, with a keyboard shortcut.',
-  },
-  {
-    icon: Store,
-    title: 'Store inside',
-    copy: 'Open store pages in a window inside the launcher, without a separate browser.',
-  },
+const features: Array<{ icon: typeof Library; title: LangKey; copy: LangKey }> = [
+  { icon: Library, title: 'f1t', copy: 'f1c' },
+  { icon: Sparkles, title: 'f2t', copy: 'f2c' },
+  { icon: CalendarDays, title: 'f3t', copy: 'f3c' },
+  { icon: Users, title: 'f4t', copy: 'f4c' },
+  { icon: Search, title: 'f5t', copy: 'f5c' },
+  { icon: Store, title: 'f6t', copy: 'f6c' },
 ]
 
-const stats = [
-  { value: '4', label: 'stores' },
-  { value: '1', label: 'library' },
-  { value: '5', label: 'launcher screens' },
-  { value: 'MIT', label: 'license' },
+const stats: Array<{ value: string; label: LangKey }> = [
+  { value: '4', label: 'statStores' },
+  { value: '1', label: 'statLibrary' },
+  { value: '5', label: 'statScreens' },
+  { value: 'MIT', label: 'statLicense' },
 ]
 
 export function Features() {
+  const { t } = useSiteLang()
+
   return (
     <section className="section" id="features">
       <div className="container">
         <Reveal>
           <div className="section-head">
             <span className="eyebrow">
-              <span className="eyebrow-num">03</span> What is inside
+              <span className="eyebrow-num">03</span> {t('featEyebrow')}
             </span>
-            <h2>Small app. Serious details.</h2>
-            <p className="lead">
-              Ludex started as a nicer way to find the next game to play. It now covers the whole
-              desktop — with the details that matter and nothing else.
-            </p>
+            <h2>{t('featTitle')}</h2>
+            <p className="lead">{t('featLead')}</p>
           </div>
         </Reveal>
 
@@ -67,8 +43,8 @@ export function Features() {
                   <span className="feature-icon">
                     <Icon size={19} />
                   </span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.copy}</p>
+                  <h3>{t(feature.title)}</h3>
+                  <p>{t(feature.copy)}</p>
                   <span className="feature-arrow" aria-hidden="true">
                     ↗
                   </span>
@@ -83,7 +59,7 @@ export function Features() {
             {stats.map((stat) => (
               <div key={stat.label} className="stat">
                 <span className="stat-number">{stat.value}</span>
-                <span className="stat-caption">{stat.label}</span>
+                <span className="stat-caption">{t(stat.label)}</span>
               </div>
             ))}
           </div>

@@ -1,55 +1,26 @@
 import { useState } from 'react'
 import { Reveal } from '../lib/hooks'
+import { useSiteLang, type LangKey } from '../lang'
 
 type TabId = 'game' | 'library' | 'calendar' | 'store' | 'settings'
 
 interface Tab {
   id: TabId
-  label: string
-  hint: string
+  label: LangKey
+  hint: LangKey
   src: string
-  alt: string
 }
 
 const tabs: Tab[] = [
-  {
-    id: 'game',
-    label: 'Game page',
-    hint: 'Hero art, media and specs',
-    src: '/screens/game.png',
-    alt: 'Ludex game page for Final Fantasy Resonance with hero art, play button and overview',
-  },
-  {
-    id: 'library',
-    label: 'Library',
-    hint: 'Covers, search and launch',
-    src: '/screens/library.png',
-    alt: 'Ludex library grid with the game covers and store filters',
-  },
-  {
-    id: 'calendar',
-    label: 'Calendar',
-    hint: 'Wishlist and releases',
-    src: '/screens/calendar.png',
-    alt: 'Ludex calendar with December releases, upcoming games and a wishlist',
-  },
-  {
-    id: 'store',
-    label: 'Store',
-    hint: 'A store page in the app',
-    src: '/screens/store.png',
-    alt: 'Ludex store window with the Epic Games store open inside the launcher',
-  },
-  {
-    id: 'settings',
-    label: 'Settings',
-    hint: 'Themes, library and startup',
-    src: '/screens/settings.png',
-    alt: 'Ludex settings window with the About panel, version and update buttons',
-  },
+  { id: 'game', label: 'tabGame', hint: 'tabGameHint', src: '/screens/game.png' },
+  { id: 'library', label: 'tabLibrary', hint: 'tabLibraryHint', src: '/screens/library.png' },
+  { id: 'calendar', label: 'tabCalendar', hint: 'tabCalendarHint', src: '/screens/calendar.png' },
+  { id: 'store', label: 'tabStore', hint: 'tabStoreHint', src: '/screens/store.png' },
+  { id: 'settings', label: 'tabSettings', hint: 'tabSettingsHint', src: '/screens/settings.png' },
 ]
 
 export function FeatureTabs() {
+  const { t } = useSiteLang()
   const [active, setActive] = useState<TabId>('game')
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0]
 
@@ -60,25 +31,22 @@ export function FeatureTabs() {
           <div className="section-head split">
             <div>
               <span className="eyebrow">
-                <span className="eyebrow-num">02</span> Screens
+                <span className="eyebrow-num">02</span> {t('scrEyebrow')}
               </span>
-              <h2>The whole launcher, in five views.</h2>
-              <p className="lead">
-                Real screenshots from the app. Click a tab to look at the game page, the library,
-                the release calendar, the store or the settings.
-              </p>
+              <h2>{t('scrTitle')}</h2>
+              <p className="lead">{t('scrLead')}</p>
             </div>
             <div className="tabs-hint">
               <kbd>Ctrl</kbd>
               <kbd>K</kbd>
-              <span>jump anywhere</span>
+              <span>{t('scrHint')}</span>
             </div>
           </div>
         </Reveal>
 
         <Reveal delay={60}>
           <div className="tabs-shell">
-            <div className="tablist" role="tablist" aria-label="Launcher screens">
+            <div className="tablist" role="tablist" aria-label={t('scrEyebrow')}>
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -89,8 +57,8 @@ export function FeatureTabs() {
                   className={`tab ${active === tab.id ? 'is-active' : ''}`}
                   onClick={() => setActive(tab.id)}
                 >
-                  <span className="tab-label">{tab.label}</span>
-                  <span className="tab-hint">{tab.hint}</span>
+                  <span className="tab-label">{t(tab.label)}</span>
+                  <span className="tab-hint">{t(tab.hint)}</span>
                 </button>
               ))}
             </div>
@@ -99,7 +67,7 @@ export function FeatureTabs() {
               <img
                 className="shot"
                 src={current.src}
-                alt={current.alt}
+                alt={`Ludex — ${t(current.label)}`}
                 width={1600}
                 height={875}
               />

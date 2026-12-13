@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { Heart, Play, SlidersHorizontal } from 'lucide-react'
 import { games, stores } from '../data'
 import { Reveal } from '../lib/hooks'
+import { useSiteLang } from '../lang'
 
 export function LibraryDemo() {
+  const { t } = useSiteLang()
   const [active, setActive] = useState<(typeof stores)[number]>('All')
   const [liked, setLiked] = useState<string[]>(() => {
     try {
@@ -43,13 +45,10 @@ export function LibraryDemo() {
           <div className="section-head split">
             <div>
               <span className="eyebrow">
-                <span className="eyebrow-num">01</span> Unified library
+                <span className="eyebrow-num">01</span> {t('libEyebrow')}
               </span>
-              <h2>One shelf. Every store.</h2>
-              <p className="lead">
-                The real library from the launcher: eight Steam games with their official covers.
-                Search, filter and hover a card.
-              </p>
+              <h2>{t('libTitle')}</h2>
+              <p className="lead">{t('libLead')}</p>
             </div>
             <div className="library-toolbar">
               <label className="field">
@@ -57,19 +56,19 @@ export function LibraryDemo() {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Filter your shelf…"
-                  aria-label="Filter games by name"
+                  placeholder={t('filterPlaceholder')}
+                  aria-label={t('filterPlaceholder')}
                 />
               </label>
               <span className="count-pill">
-                {String(visible.length).padStart(2, '0')} / {String(games.length).padStart(2, '0')} games
+                {String(visible.length).padStart(2, '0')} / {String(games.length).padStart(2, '0')} {t('gamesWord')}
               </span>
             </div>
           </div>
         </Reveal>
 
         <Reveal delay={60}>
-          <div className="filter-row" role="tablist" aria-label="Filter by store">
+          <div className="filter-row" role="tablist" aria-label={t('filterPlaceholder')}>
             {stores.map((store) => (
               <button
                 key={store}
@@ -93,7 +92,7 @@ export function LibraryDemo() {
                   <img
                     className="game-cover"
                     src={game.cover}
-                    alt={`${game.title} cover`}
+                    alt={game.title}
                     width={600}
                     height={900}
                     loading="lazy"
@@ -101,7 +100,7 @@ export function LibraryDemo() {
                   <div className="game-hover">
                     <span className="game-hover-meta">{game.store}</span>
                     <span className="game-hover-play">
-                      <Play size={12} fill="currentColor" /> Launch
+                      <Play size={12} fill="currentColor" /> {t('launch')}
                     </span>
                   </div>
                 </div>
@@ -113,24 +112,19 @@ export function LibraryDemo() {
                       className={`like ${liked.includes(game.id) ? 'is-on' : ''}`}
                       aria-pressed={liked.includes(game.id)}
                       onClick={() => toggleLike(game.id)}
-                      aria-label={`${liked.includes(game.id) ? 'Remove' : 'Add'} ${game.title} from wishlist`}
+                      aria-label={game.title}
                     >
                       <Heart size={16} strokeWidth={1.5} fill={liked.includes(game.id) ? 'currentColor' : 'none'} />
                     </button>
                   </div>
-                  <p>{game.store} · Not launched yet</p>
+                  <p>{game.store} · {t('notLaunched')}</p>
                 </div>
               </article>
             </Reveal>
           ))}
         </div>
 
-        {visible.length === 0 && (
-          <p className="empty-note">
-            No games match this filter. This demo loads only the eight Steam games from the real
-            launcher library.
-          </p>
-        )}
+        {visible.length === 0 && <p className="empty-note">{t('emptyNote')}</p>}
       </div>
     </section>
   )

@@ -27,6 +27,9 @@ export function Nav() {
 
   return (
     <>
+      <a className="skip" href="#main">
+        {t('skip')}
+      </a>
       <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <header className="nav-wrap">
         <nav className="nav" aria-label="Main">
