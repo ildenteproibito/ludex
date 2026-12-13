@@ -114,7 +114,7 @@ function paintFooter() {
   }
 
   $('footNote').textContent = state.screen === 'done'
-    ? 'You can remove Ludex from the Windows settings at any time.'
+    ? 'Remove Ludex with unins.exe in its folder, or from the Windows settings.'
     : 'MIT licensed. No account, no ads.';
 }
 
