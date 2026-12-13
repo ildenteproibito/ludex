@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react'
 import { useSpotlight, useTilt } from '../lib/hooks'
 import { useSiteLang } from '../lang'
 
@@ -26,12 +27,12 @@ export function Hero() {
         <p className="hero-sub">{t('heroLead')}</p>
 
         <div className="hero-actions">
-          <a className="btn btn-primary" href="#screens">
-            <span className="btn-dot" />
-            {t('heroScreens')}
+          <a className="btn btn-primary" href="/download/Ludex-Setup.exe">
+            <Download size={16} />
+            {t('dlBtn')}
           </a>
-          <a className="btn btn-ghost" href="#library">
-            {t('heroLibrary')}
+          <a className="btn btn-ghost" href="#screens">
+            {t('heroScreens')}
           </a>
         </div>
 

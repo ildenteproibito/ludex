@@ -22,7 +22,8 @@
 </p>
 
 <p align="center">
-  <strong>Live site:</strong> <a href="https://ludex-bev.pages.dev">ludex-bev.pages.dev</a>
+  <strong>Live site:</strong> <a href="https://ludex-bev.pages.dev">ludex-bev.pages.dev</a><br />
+  <strong>Download:</strong> <a href="https://ludex-bev.pages.dev/download/Ludex-Setup.exe">Ludex-Setup.exe</a> for Windows 10 and 11, 64-bit
 </p>
 
 ---

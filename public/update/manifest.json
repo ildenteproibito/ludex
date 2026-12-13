@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "url": "https://ludex-bev.pages.dev/update/Ludex-0.2.0.zip",
+  "sha256": "87cb87c85060a7b9f98f86f615c2c56285fe415d3d0fe4a6dd6a01690f5780d7",
+  "size": 4790128,
+  "app": "Ludex.exe",
+  "notes": "First public build."
+}

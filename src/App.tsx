@@ -4,6 +4,7 @@ import { Marquee } from './components/Marquee'
 import { LibraryDemo } from './components/LibraryDemo'
 import { FeatureTabs } from './components/FeatureTabs'
 import { Features } from './components/Features'
+import { Download } from './components/Download'
 import { OpenSource } from './components/OpenSource'
 import { Footer } from './components/Footer'
 import { CommandPalette } from './components/CommandPalette'
@@ -27,6 +28,7 @@ export default function App() {
             <LibraryDemo />
             <FeatureTabs />
             <Features />
+            <Download />
             <OpenSource />
           </main>
           <Footer />

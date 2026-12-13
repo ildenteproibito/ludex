@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Github, Menu, Search, X } from 'lucide-react'
+import { Download, Github, Menu, Search, X } from 'lucide-react'
 import { HAS_REPO, REPO_URL } from '../site'
 import { useSiteLang } from '../lang'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -12,6 +12,7 @@ export function Nav() {
     { href: '#library', label: t('library') },
     { href: '#screens', label: t('screens') },
     { href: '#features', label: t('features') },
+    { href: '#download', label: t('download') },
     { href: '#open-source', label: t('openSource') },
   ]
 
@@ -62,9 +63,13 @@ export function Nav() {
               <kbd>Ctrl K</kbd>
             </button>
             <LanguageSwitcher />
+            <a className="btn btn-primary btn-sm nav-dl" href="/download/Ludex-Setup.exe">
+              <Download size={15} />
+              <span>{t('download')}</span>
+            </a>
             {HAS_REPO && (
               <a
-                className="btn btn-primary btn-sm nav-gh"
+                className="btn btn-ghost btn-sm nav-gh"
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
@@ -92,6 +97,9 @@ export function Nav() {
                 {link.label}
               </a>
             ))}
+            <a className="nav-sheet-dl" href="/download/Ludex-Setup.exe" onClick={() => setOpen(false)}>
+              <Download size={15} /> {t('dlBtn')}
+            </a>
             {HAS_REPO && (
               <a href={REPO_URL} target="_blank" rel="noreferrer">
                 GitHub ↗

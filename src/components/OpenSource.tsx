@@ -27,7 +27,7 @@ export function OpenSource() {
           <Reveal>
             <div>
               <span className="eyebrow">
-                <span className="eyebrow-num">04</span> {t('osEyebrow')}
+                <span className="eyebrow-num">05</span> {t('osEyebrow')}
               </span>
               <h2>{t('osTitle')}</h2>
               <p className="lead">{t('osLead')}</p>
