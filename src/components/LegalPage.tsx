@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowUpRight, Check, Trash2 } from 'lucide-react'
 import { getLegalDoc, legalIds, legalPaths, type LegalId } from '../legal'
 import { useSiteLang } from '../lang'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -7,6 +7,19 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 export function LegalPage({ id }: { id: LegalId }) {
   const { t, lang } = useSiteLang()
   const doc = getLegalDoc(lang, id)
+  const [confirming, setConfirming] = useState(false)
+  const [cleared, setCleared] = useState(false)
+
+  const clearLocal = () => {
+    try {
+      localStorage.removeItem('ludex_site_lang')
+      localStorage.removeItem('ludex-favorites')
+      setCleared(true)
+    } catch {
+      setCleared(false)
+    }
+    setConfirming(false)
+  }
 
   useEffect(() => {
     document.title = `${doc.title} — Ludex`
@@ -88,6 +101,35 @@ export function LegalPage({ id }: { id: LegalId }) {
             ))}
           </div>
         </div>
+
+        {id === 'cookies' && (
+          <div className="legal-actions">
+            <div className="legal-actions-text">
+              <strong>{t('legalClearTitle')}</strong>
+              <span>{confirming ? t('legalClearAsk') : t('legalClearHint')}</span>
+            </div>
+            <div className="legal-actions-buttons">
+              {cleared ? (
+                <span className="legal-action is-done">
+                  <Check size={14} /> {t('legalCleared')}
+                </span>
+              ) : confirming ? (
+                <>
+                  <button type="button" className="legal-action is-danger" onClick={clearLocal}>
+                    <Trash2 size={14} /> {t('legalClearConfirm')}
+                  </button>
+                  <button type="button" className="legal-action" onClick={() => setConfirming(false)}>
+                    {t('legalCancel')}
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="legal-action" onClick={() => setConfirming(true)}>
+                  <Trash2 size={14} /> {t('legalClear')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </main>
 
       <footer className="legal-page-foot">
