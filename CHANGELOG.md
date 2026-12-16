@@ -4,6 +4,7 @@ Le modifiche principali di Ludex.
 
 ## [0.3.2] - 2026-12-16
 
+[GUI] Remove the lime outline from the app and setup icons (5909c55) by @ildenteproibito
 [Update] Show an update popup at startup with update now or wait (a9b7605) by @ildenteproibito
 [Update] Compare versions instead of strings (cf9dcc3) by @ildenteproibito
 [Update] Download the setup and start it when it is missing (cf9dcc3) by @ildenteproibito
