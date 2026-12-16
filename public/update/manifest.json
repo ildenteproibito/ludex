@@ -1,9 +1,9 @@
 {
   "version": "0.3.2",
   "url": "https://ludex-bev.pages.dev/update/Ludex-0.3.2.zip",
-  "sha256": "9217531640fd6dce8002a084bed4d6c8583263b84439a4ed722e42c3e480702f",
-  "size": 4823613,
+  "sha256": "af338bb042d84a74570165ea0cf0ea5b61f4585584e7f0e0becebe538760314b",
+  "size": 4824061,
   "app": "Ludex.exe",
-  "notes": "Fixes the in-app update, keeps one play time monitor for each game and aligns the license to GPL-3.0.",
+  "notes": "Adds an update popup at startup, fixes the in-app update, keeps one play time monitor for each game and aligns the license to GPL-3.0.",
   "setupSize": 1457152
 }
