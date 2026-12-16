@@ -1,6 +1,26 @@
 # Changelog
 
-Le modifiche principali di Ludex. Il formato segue Keep a Changelog e le versioni usano SemVer.
+Le modifiche principali di Ludex.
+
+## [0.3.2] - 2026-12-16
+
+[Update] Compare versions instead of strings (cf9dcc3) by @ildenteproibito
+[Update] Download the setup and start it when it is missing (cf9dcc3) by @ildenteproibito
+[Playtime] Keep one monitor for each running game (cf9dcc3) by @ildenteproibito
+[Setup] Copy the setup into the install folder for local updates (cf9dcc3) by @ildenteproibito
+[Setup] Read the setup version from the assembly (cf9dcc3) by @ildenteproibito
+[Site] Use the Ludex block logo as favicon (cf9dcc3) by @ildenteproibito
+[Site] Align the license to GPL-3.0 (cf9dcc3) by @ildenteproibito
+[docs] Align the license to GPL-3.0 across app, setup and site (cf9dcc3) by @ildenteproibito
+chore: bump version to 0.3.2 (cf9dcc3) by @ildenteproibito
+Full changelog: v0.3.1...v0.3.2
+
+## [0.3.1] - 2026-12-14
+
+### Corretto
+- Il tempo di gioco ora si conta anche per i giochi che partono tramite lo store (Steam, Epic, GOG, Xbox) e non solo per gli eseguibili locali. Ludex cerca i processi del gioco nella sua cartella di installazione e chiude la sessione quando il gioco si chiude.
+- Il tempo si salva ogni cinque minuti durante la sessione, quindi le ore si aggiornano anche senza chiudere il gioco.
+- Se il gioco viene avviato con un eseguibile che poi lancia un altro processo, la sessione continua finché il processo resta aperto invece di fermarsi a zero minuti.
 
 ## [0.3.0] - 2026-12-13
 
