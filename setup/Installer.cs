@@ -179,10 +179,37 @@ namespace LudexSetup
             return data.ContainsKey(key) ? Convert.ToString(data[key]) ?? "" : "";
         }
 
+        private static string SetupVersion()
+        {
+            try
+            {
+                var attributes = System.Reflection.Assembly.GetExecutingAssembly().GetCustomAttributes(
+                    typeof(System.Reflection.AssemblyInformationalVersionAttribute), false);
+                if (attributes.Length > 0)
+                {
+                    string value = ((System.Reflection.AssemblyInformationalVersionAttribute)attributes[0])
+                        .InformationalVersion;
+                    if (!string.IsNullOrWhiteSpace(value)) return value;
+                }
+            }
+            catch
+            {
+                // Fall back to the file version.
+            }
+            try
+            {
+                return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+            }
+            catch
+            {
+                return "0";
+            }
+        }
+
         private static HttpClient NewHttpClient()
         {
             var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("LudexSetup/0.3.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("LudexSetup/" + SetupVersion());
             return http;
         }
 
@@ -258,6 +285,18 @@ namespace LudexSetup
                 catch
                 {
                     // The setup can still finish without a copy of itself.
+                }
+
+                try
+                {
+                    string setupCopy = Path.Combine(options.Dir, "Ludex-Setup.exe");
+                    if (!string.Equals(Path.GetFullPath(Application.ExecutablePath),
+                            Path.GetFullPath(setupCopy), StringComparison.OrdinalIgnoreCase))
+                        File.Copy(Application.ExecutablePath, setupCopy, true);
+                }
+                catch
+                {
+                    // The update can still download the setup next time.
                 }
 
                 if (options.DesktopShortcut)

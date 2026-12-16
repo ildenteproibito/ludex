@@ -39,6 +39,30 @@ struct AppHttpClient(reqwest::Client);
 
 static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 static HTTP_CLIENT: OnceLock<Result<reqwest::Client, String>> = OnceLock::new();
+static ACTIVE_SESSIONS: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+
+/// Keeps one play time monitor for each game. A second launch of a game that
+/// is already running does not start a new monitor.
+struct SessionGuard(i64);
+
+impl SessionGuard {
+    fn acquire(game_id: i64) -> Option<Self> {
+        let mut active = ACTIVE_SESSIONS.lock().ok()?;
+        if active.contains(&game_id) {
+            return None;
+        }
+        active.push(game_id);
+        Some(Self(game_id))
+    }
+}
+
+impl Drop for SessionGuard {
+    fn drop(&mut self) {
+        if let Ok(mut active) = ACTIVE_SESSIONS.lock() {
+            active.retain(|id| *id != self.0);
+        }
+    }
+}
 
 pub(crate) const MAX_API_RESPONSE_BYTES: usize = 5 * 1024 * 1024;
 pub(crate) const MAX_ARTWORK_BYTES: usize = 15 * 1024 * 1024;
@@ -59,7 +83,7 @@ pub(crate) fn shared_http_client() -> Result<reqwest::Client, String> {
                 .connect_timeout(Duration::from_secs(3))
                 .timeout(Duration::from_secs(6))
                 .https_only(true)
-                .user_agent("Ludex/0.2.0")
+                .user_agent(concat!("Ludex/", env!("CARGO_PKG_VERSION")))
                 .redirect(reqwest::redirect::Policy::limited(5))
                 .build()
                 .map_err(|error| error.to_string())
@@ -682,17 +706,41 @@ async fn check_update() -> Result<Option<serde_json::Value>, String> {
         .and_then(|value| value.as_str())
         .unwrap_or_default()
         .trim_start_matches('v');
-    if remote.is_empty() || remote == env!("CARGO_PKG_VERSION") {
+    if remote.is_empty() || !is_newer_version(remote, env!("CARGO_PKG_VERSION")) {
         Ok(None)
     } else {
         Ok(Some(manifest))
     }
 }
 
+fn parse_version(value: &str) -> Option<(u64, u64, u64)> {
+    let trimmed = value.trim().trim_start_matches(['v', 'V']);
+    let mut parts = trimmed.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let patch = parts
+        .next()
+        .unwrap_or("0")
+        .split(['-', '+', ' '])
+        .next()?
+        .parse()
+        .ok()?;
+    Some((major, minor, patch))
+}
+
+fn is_newer_version(remote: &str, local: &str) -> bool {
+    match (parse_version(remote), parse_version(local)) {
+        (Some(remote), Some(local)) => remote > local,
+        _ => false,
+    }
+}
+
+const UPDATE_SETUP_URL: &str = "https://ludex-bev.pages.dev/download/Ludex-Setup.exe";
+
 #[tauri::command]
-fn run_update_setup() -> Result<(), String> {
+async fn run_update_setup() -> Result<(), String> {
     if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        let setup = std::path::Path::new(&local)
+        let setup = Path::new(&local)
             .join("Programs")
             .join("Ludex")
             .join("Ludex-Setup.exe");
@@ -703,7 +751,37 @@ fn run_update_setup() -> Result<(), String> {
                 .map_err(|error| format!("Impossibile avviare il setup: {error}"));
         }
     }
-    open_external_url("https://ludex-bev.pages.dev/download/Ludex-Setup.exe".to_string())
+    if let Ok(bytes) = download_update_setup(UPDATE_SETUP_URL).await {
+        let folder = std::env::temp_dir().join("LudexSetup");
+        let setup = folder.join("Ludex-Setup.exe");
+        let saved = std::fs::create_dir_all(&folder)
+            .and_then(|_| std::fs::write(&setup, bytes))
+            .is_ok();
+        if saved && Command::new(&setup).spawn().is_ok() {
+            return Ok(());
+        }
+    }
+    open_external_url(UPDATE_SETUP_URL.to_string())
+}
+
+async fn download_update_setup(url: &str) -> Result<Vec<u8>, String> {
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(120))
+        .build()
+        .map_err(|error| error.to_string())?;
+    let response = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|error| format!("Download del setup non riuscito: {error}"))?;
+    if !response.status().is_success() {
+        return Err(format!("Il server ha risposto {}", response.status()));
+    }
+    response
+        .bytes()
+        .await
+        .map(|bytes| bytes.to_vec())
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1189,10 +1267,15 @@ fn launch_game(id: i64, app: AppHandle, state: State<'_, AppDatabase>) -> Result
     .map_err(|e| e.to_string())?;
     let minimize = db::setting(&db, "minimize_on_launch").unwrap_or_default() == "true";
     drop(db);
-    if matches!(game.launch_kind.as_str(), "exe" | "gog") {
-        let database_path = data_dir().join("library.sqlite3");
-        let app_handle = app.clone();
-        thread::spawn(move || monitor_local_process(child, id, database_path, app_handle));
+    let roots = session_roots(&game);
+    let watch_child = matches!(game.launch_kind.as_str(), "exe" | "gog" | "riot").then_some(child);
+    let database_path = data_dir().join("library.sqlite3");
+    let app_handle = app.clone();
+    if let Some(session) = SessionGuard::acquire(id) {
+        thread::spawn(move || {
+            let _session = session;
+            monitor_game_session(watch_child, roots, id, database_path, app_handle);
+        });
     }
     if minimize && let Some(window) = app.get_webview_window("main") {
         let _ = window.minimize();
@@ -1240,17 +1323,121 @@ fn parse_windows_arguments(value: &str) -> Vec<String> {
     arguments
 }
 
-fn monitor_local_process(mut child: Child, game_id: i64, database_path: PathBuf, app: AppHandle) {
-    let started = Instant::now();
-    if let Err(error) = child.wait() {
-        crate::debug_log!("Attesa processo gioco non riuscita: {error}");
+/// Folders where the game processes run: the install folder, the folder of the
+/// executable, and the Steam library folder when the game comes from Steam.
+fn session_roots(game: &Game) -> Vec<PathBuf> {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    let mut remember = |path: PathBuf| {
+        if path.is_dir() && !roots.iter().any(|known| known == &path) {
+            roots.push(path);
+        }
+    };
+    if let Some(path) = game
+        .install_path
+        .as_deref()
+        .filter(|path| !path.trim().is_empty())
+    {
+        remember(scanner::normalize_windows_path(path));
+    }
+    if !game.executable.contains("://") && !game.executable.starts_with("shell:") {
+        let executable = scanner::normalize_windows_path(&game.executable);
+        if let Some(parent) = executable.parent() {
+            remember(parent.to_path_buf());
+        }
+    }
+    let steam_id = game
+        .source_id
+        .strip_prefix("steam:")
+        .or_else(|| game.executable.strip_prefix("steam://rungameid/"));
+    if let Some(app_id) = steam_id
+        && let Ok(Some(directory)) = scanner::resolve_steam_install_dir(app_id)
+    {
+        remember(directory);
+    }
+    roots
+}
+
+fn path_is_inside(path: &Path, root: &Path) -> bool {
+    let mut root_text = root.to_string_lossy().to_lowercase();
+    while root_text.ends_with('\\') {
+        root_text.pop();
+    }
+    if root_text.is_empty() {
+        return false;
+    }
+    path.to_string_lossy()
+        .to_lowercase()
+        .starts_with(&format!("{root_text}\\"))
+}
+
+#[cfg(windows)]
+fn process_running_in(roots: &[PathBuf]) -> bool {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW,
+        TH32CS_SNAPPROCESS,
+    };
+    use windows::Win32::System::Threading::{
+        OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+        QueryFullProcessImageNameW,
+    };
+
+    if roots.is_empty() {
+        return false;
+    }
+    unsafe {
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return false;
+        };
+        let mut entry = PROCESSENTRY32W {
+            dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
+            ..Default::default()
+        };
+        let mut running = false;
+        let mut has_entry = Process32FirstW(snapshot, &mut entry).is_ok();
+        while has_entry {
+            let process_id = entry.th32ProcessID;
+            if process_id != 0
+                && let Ok(handle) =
+                    OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id)
+            {
+                let mut buffer = [0u16; 1024];
+                let mut length = buffer.len() as u32;
+                let named = QueryFullProcessImageNameW(
+                    handle,
+                    PROCESS_NAME_WIN32,
+                    windows::core::PWSTR(buffer.as_mut_ptr()),
+                    &mut length,
+                )
+                .is_ok();
+                let _ = CloseHandle(handle);
+                if named {
+                    let path = PathBuf::from(String::from_utf16_lossy(
+                        &buffer[..(length as usize).min(buffer.len())],
+                    ));
+                    if roots.iter().any(|root| path_is_inside(&path, root)) {
+                        running = true;
+                        break;
+                    }
+                }
+            }
+            has_entry = Process32NextW(snapshot, &mut entry).is_ok();
+        }
+        let _ = CloseHandle(snapshot);
+        running
+    }
+}
+
+#[cfg(not(windows))]
+fn process_running_in(_roots: &[PathBuf]) -> bool {
+    false
+}
+
+fn store_playtime(database_path: &Path, game_id: i64, minutes: i64, app: &AppHandle) {
+    if minutes <= 0 {
         return;
     }
-    let minutes = (started.elapsed().as_secs() / 60) as i64;
-    if minutes < 1 {
-        return;
-    }
-    match db::open(&database_path).and_then(|connection| {
+    match db::open(database_path).and_then(|connection| {
         db::add_playtime(&connection, game_id, minutes)?;
         Ok(())
     }) {
@@ -1261,6 +1448,57 @@ fn monitor_local_process(mut child: Child, game_id: i64, database_path: PathBuf,
             );
         }
         Err(error) => crate::debug_log!("Salvataggio tempo di gioco non riuscito: {error}"),
+    }
+}
+
+/// Counts the minutes of a session for every launch kind: the direct process for
+/// local executables, and the game folders for Steam, Epic, GOG and Xbox games,
+/// that start through the store launcher and not as a child process.
+fn monitor_game_session(
+    mut child: Option<Child>,
+    roots: Vec<PathBuf>,
+    game_id: i64,
+    database_path: PathBuf,
+    app: AppHandle,
+) {
+    let waited = Instant::now();
+    let mut session_start: Option<Instant> = None;
+    let mut saved = 0i64;
+    let mut idle_checks = 0u32;
+    loop {
+        let mut running = false;
+        if let Some(handle) = child.as_mut() {
+            let exited = !matches!(handle.try_wait(), Ok(None));
+            if exited {
+                child = None;
+            } else {
+                running = true;
+            }
+        }
+        if !running && !roots.is_empty() && process_running_in(&roots) {
+            running = true;
+        }
+        if running {
+            let started = *session_start.get_or_insert_with(Instant::now);
+            idle_checks = 0;
+            let minutes = (started.elapsed().as_secs() / 60) as i64;
+            if minutes - saved >= 5 {
+                store_playtime(&database_path, game_id, minutes - saved, &app);
+                saved = minutes;
+            }
+        } else if session_start.is_some() {
+            idle_checks += 1;
+            if idle_checks >= 3 {
+                break;
+            }
+        } else if waited.elapsed() > Duration::from_secs(180) {
+            return;
+        }
+        thread::sleep(Duration::from_secs(2));
+    }
+    if let Some(started) = session_start {
+        let minutes = (started.elapsed().as_secs() / 60) as i64;
+        store_playtime(&database_path, game_id, minutes - saved, &app);
     }
 }
 
@@ -3206,5 +3444,80 @@ mod core_regression_tests {
         );
 
         std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod playtime_tests {
+    use super::*;
+
+    #[test]
+    fn folder_match_ignores_case_and_shared_prefixes() {
+        let root = PathBuf::from(r"C:\Games\Coloring Game 5");
+        assert!(path_is_inside(
+            Path::new(r"C:\Games\Coloring Game 5\game.exe"),
+            &root
+        ));
+        assert!(path_is_inside(
+            Path::new(r"c:\games\coloring game 5\bin\game.exe"),
+            &root
+        ));
+        assert!(!path_is_inside(
+            Path::new(r"C:\Games\Coloring Game 5 Extra\game.exe"),
+            &root
+        ));
+        assert!(!path_is_inside(Path::new(r"C:\Games\other\game.exe"), &root));
+        assert!(!path_is_inside(Path::new(r"C:\Games\game.exe"), &root));
+        assert!(!path_is_inside(Path::new("game.exe"), &PathBuf::new()));
+    }
+
+    #[test]
+    fn one_monitor_for_each_game() {
+        let game_id = 987_654_321;
+        let first = SessionGuard::acquire(game_id).expect("first monitor");
+        assert!(SessionGuard::acquire(game_id).is_none());
+        drop(first);
+        let second = SessionGuard::acquire(game_id).expect("monitor after the first ends");
+        drop(second);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn finds_a_running_process_inside_a_folder() {
+        let system32 = PathBuf::from(
+            std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string()),
+        )
+        .join("System32");
+        let mut command = Command::new(system32.join("ping.exe"));
+        command.args(["-n", "8", "127.0.0.1"]);
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let Ok(mut child) = command.spawn() else {
+            return;
+        };
+        thread::sleep(Duration::from_millis(700));
+        let inside = process_running_in(std::slice::from_ref(&system32));
+        let _ = child.kill();
+        let _ = child.wait();
+        assert!(inside, "ping.exe should be found inside System32");
+        assert!(!process_running_in(&[system32.join("__ludex_missing_folder__")]));
+    }
+}
+
+#[cfg(test)]
+mod update_tests {
+    use super::*;
+
+    #[test]
+    fn newer_versions_are_detected() {
+        assert!(is_newer_version("0.3.2", "0.3.1"));
+        assert!(is_newer_version("v0.4.0", "0.3.9"));
+        assert!(is_newer_version("1.0", "0.9.9"));
+        assert!(!is_newer_version("0.3.1", "0.3.1"));
+        assert!(!is_newer_version("0.3.0", "0.3.1"));
+        assert!(!is_newer_version("", "0.3.1"));
+        assert!(!is_newer_version("beta", "0.3.1"));
     }
 }

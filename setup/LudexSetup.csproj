@@ -15,10 +15,10 @@
     <Product>Ludex</Product>
     <Company>Ludex</Company>
     <Description>Installs Ludex, a desktop game library.</Description>
-    <Copyright>MIT licensed</Copyright>
-    <FileVersion>0.3.0.0</FileVersion>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
-    <InformationalVersion>0.3.0</InformationalVersion>
+    <Copyright>GPL-3.0-only</Copyright>
+    <FileVersion>0.3.2.0</FileVersion>
+    <AssemblyVersion>0.3.2.0</AssemblyVersion>
+    <InformationalVersion>0.3.2</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
