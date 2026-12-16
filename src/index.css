@@ -285,6 +285,7 @@ body,.app-shell,.main-scroll{color:var(--text-primary)}
 .accent-dot.selected{border-color:var(--text-primary)}
 .about-links{display:flex;gap:8px}
 .launch-confirm p{margin:0;color:var(--text-secondary);font-size:12px;line-height:1.6}
+.update-error{color:#e58b8b !important}
 
 .settings-row>span.about-links{flex-direction:row;gap:8px;align-items:center}
 .about-links .secondary-button{height:34px;padding:0 13px}

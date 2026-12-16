@@ -113,6 +113,9 @@ function AppContent() {
   });
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [pendingLaunch, setPendingLaunch] = useState<Game | null>(null);
+  const [updatePrompt, setUpdatePrompt] = useState<{ version: string } | null>(null);
+  const [updateStarting, setUpdateStarting] = useState(false);
+  const [updateError, setUpdateError] = useState("");
   const prefsApplied = useRef(false);
   const [form, setForm] = useState({ title: "", platform: "Manual", executable: "", coverPath: "", heroPath: "" });
   const selected = useMemo(() => games.find(game => game.id === selectedId) ?? null, [games, selectedId]);
@@ -200,6 +203,16 @@ function AppContent() {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
+    let cancelled = false;
+    void invoke<{ version?: string } | null>("check_update")
+      .then(manifest => {
+        const version = manifest?.version?.trim().replace(/^v/i, "");
+        if (!cancelled && version) setUpdatePrompt({ version });
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
     const blockDrag = (event: DragEvent) => event.preventDefault();
     const isWritableField = (target: EventTarget | null) =>
       target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
@@ -243,6 +256,19 @@ function AppContent() {
   useEffect(() => {
     if (view === "epic" && (addOpen || editOpen)) void invoke("epic_webview_hide");
   }, [view, addOpen, editOpen]);
+
+  async function installPromptUpdate() {
+    setUpdateStarting(true);
+    setUpdateError("");
+    try {
+      await invoke("run_update_setup");
+      setUpdatePrompt(null);
+    } catch (error) {
+      setUpdateError(`${t("updateFailed")}: ${String(error)}`);
+    } finally {
+      setUpdateStarting(false);
+    }
+  }
 
   async function launch(id: number, force = false) {
     const target = games.find(game => game.id === id) ?? null;
@@ -371,6 +397,7 @@ function AppContent() {
     </motion.form></motion.div>}</AnimatePresence>
     {editOpen && <Suspense fallback={null}><GameEditModal game={selected} onClose={() => setEditOpen(false)} onUpdated={updated => setGames(rows => rows.map(game => game.id === updated.id ? updated : updated.isPinnedHero ? { ...game, isPinnedHero: false } : game))} onRemoved={id => { setGames(rows => rows.filter(game => game.id !== id)); setSelectedId(current => current === id ? null : current); setView("library"); }} onNotice={notify}/></Suspense>}
     {pendingLaunch && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setPendingLaunch(null); }}><div className="add-modal glass-panel launch-confirm"><div className="modal-title"><h2>{pendingLaunch.title}</h2><button type="button" className="modal-close" onClick={() => setPendingLaunch(null)} aria-label={t("close")}><X size={18}/></button></div><p>{t("confirmLaunchDescription")}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setPendingLaunch(null)}>{t("cancel")}</button><button type="button" className="play-button" onClick={() => { const id = pendingLaunch.id; setPendingLaunch(null); void launch(id, true); }}>{t("playNow")}</button></div></div></div>}
+    {updatePrompt && !tourOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !updateStarting) setUpdatePrompt(null); }}><div className="add-modal glass-panel launch-confirm update-prompt" role="dialog" aria-modal="true" aria-labelledby="update-prompt-title"><div className="modal-title"><h2 id="update-prompt-title">{t("updatePopupTitle")}</h2><button type="button" className="modal-close" onClick={() => setUpdatePrompt(null)} disabled={updateStarting} aria-label={t("close")}><X size={18}/></button></div><p>{t("updatePopupDescription").replace("{version}", updatePrompt.version)}</p>{updateError && <p className="update-error">{updateError}</p>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setUpdatePrompt(null)} disabled={updateStarting}>{t("updateLater")}</button><button type="button" className="play-button" onClick={() => void installPromptUpdate()} disabled={updateStarting}>{t("updateNow")}</button></div></div></div>}
     {tourOpen && <OnboardingTour onClose={() => setTourOpen(false)}/>}
   </main>;
 }
