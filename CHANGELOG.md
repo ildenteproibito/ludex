@@ -4,6 +4,7 @@ Le modifiche principali di Ludex.
 
 ## [0.3.2] - 2026-12-16
 
+[Update] Show an update popup at startup with update now or wait (a9b7605) by @ildenteproibito
 [Update] Compare versions instead of strings (cf9dcc3) by @ildenteproibito
 [Update] Download the setup and start it when it is missing (cf9dcc3) by @ildenteproibito
 [Playtime] Keep one monitor for each running game (cf9dcc3) by @ildenteproibito
@@ -13,7 +14,7 @@ Le modifiche principali di Ludex.
 [Site] Align the license to GPL-3.0 (cf9dcc3) by @ildenteproibito
 [docs] Align the license to GPL-3.0 across app, setup and site (cf9dcc3) by @ildenteproibito
 chore: bump version to 0.3.2 (cf9dcc3) by @ildenteproibito
-Full changelog: v0.3.1...v0.3.2
+[Full changelog: v0.3.1...v0.3.2](https://github.com/ildenteproibito/ludex/compare/v0.3.1...v0.3.2)
 
 ## [0.3.1] - 2026-12-14
 
