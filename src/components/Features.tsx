@@ -1,4 +1,4 @@
-import { CalendarDays, Library, Search, Sparkles, Store, Users } from 'lucide-react'
+import { CalendarDays, Library, Search, Sparkles, Store } from 'lucide-react'
 import { Reveal } from '../lib/hooks'
 import { useSiteLang, type LangKey } from '../lang'
 
@@ -6,16 +6,15 @@ const features: Array<{ icon: typeof Library; title: LangKey; copy: LangKey }> =
   { icon: Library, title: 'f1t', copy: 'f1c' },
   { icon: Sparkles, title: 'f2t', copy: 'f2c' },
   { icon: CalendarDays, title: 'f3t', copy: 'f3c' },
-  { icon: Users, title: 'f4t', copy: 'f4c' },
   { icon: Search, title: 'f5t', copy: 'f5c' },
   { icon: Store, title: 'f6t', copy: 'f6c' },
 ]
 
 const stats: Array<{ value: string; label: LangKey }> = [
   { value: '4', label: 'statStores' },
-  { value: '1', label: 'statLibrary' },
+  { value: '8', label: 'statLibrary' },
   { value: '5', label: 'statScreens' },
-  { value: 'MIT', label: 'statLicense' },
+  { value: 'GPL-3.0', label: 'statLicense' },
 ]
 
 export function Features() {
@@ -27,7 +26,7 @@ export function Features() {
         <Reveal>
           <div className="section-head">
             <span className="eyebrow">
-              <span className="eyebrow-num">03</span> {t('featEyebrow')}
+              <span className="eyebrow-num">04</span> {t('featEyebrow')}
             </span>
             <h2>{t('featTitle')}</h2>
             <p className="lead">{t('featLead')}</p>

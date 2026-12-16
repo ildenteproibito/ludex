@@ -1,9 +1,9 @@
 {
-  "version": "0.3.0",
-  "url": "https://ludex-bev.pages.dev/update/Ludex-0.3.0.zip",
-  "sha256": "b9b7e066d54319a04457ab29383fb479ee75fbfa47dc84f08cedfe7a294dc84d",
-  "size": 4810754,
+  "version": "0.3.2",
+  "url": "https://ludex-bev.pages.dev/update/Ludex-0.3.2.zip",
+  "sha256": "9217531640fd6dce8002a084bed4d6c8583263b84439a4ed722e42c3e480702f",
+  "size": 4823613,
   "app": "Ludex.exe",
-  "notes": "Adds the Steam, Epic and GOG import and a new setup screen.",
-  "setupSize": 1456128
+  "notes": "Fixes the in-app update, keeps one play time monitor for each game and aligns the license to GPL-3.0.",
+  "setupSize": 1457152
 }

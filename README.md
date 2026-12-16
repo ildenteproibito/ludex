@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-c7f94f?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-c7f94f?style=flat-square" /></a>
   <img alt="Pre-release" src="https://img.shields.io/badge/status-pre--release-8b7bff?style=flat-square" />
   <img alt="React 18, TypeScript, Vite" src="https://img.shields.io/badge/React%2018-TypeScript%20%2B%20Vite-3178c6?style=flat-square" />
   <img alt="Stores" src="https://img.shields.io/badge/stores-Steam%20%7C%20Epic%20%7C%20GOG%20%7C%20Xbox-1f1f23?style=flat-square" />
@@ -49,8 +49,8 @@ The site is a static React app. It has no backend and no account system.
 - **Real game data.** Eight Steam titles from the launcher library, with their official covers.
 - **Dark, content-first design.** A responsive layout from 390 px to 1440 px, with a pointer
   spotlight in the hero and a quick-search palette (`Ctrl K`).
-- **Open source by default.** The website code and its configuration are public under the MIT
-  license.
+- **Open source by default.** The website code and its configuration are public under the
+  GPL-3.0 license.
 
 ## Demo data
 
@@ -141,7 +141,7 @@ yet, and the site does not offer a download.
 
 ## License
 
-The website code is released under the [MIT License](LICENSE).
+The website code is released under the [GPL-3.0 License](LICENSE).
 
 Game names, cover art and screenshots belong to their respective owners. Ludex is not affiliated
 with Valve, Epic Games, CD Projekt or Microsoft.

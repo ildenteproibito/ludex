@@ -27,7 +27,7 @@ export function OpenSource() {
           <Reveal>
             <div>
               <span className="eyebrow">
-                <span className="eyebrow-num">05</span> {t('osEyebrow')}
+                <span className="eyebrow-num">06</span> {t('osEyebrow')}
               </span>
               <h2>{t('osTitle')}</h2>
               <p className="lead">{t('osLead')}</p>
@@ -81,7 +81,7 @@ export function OpenSource() {
                       <i />
                     </span>
                     <span className="terminal-title">
-                      <Terminal size={12} /> zsh — ludex
+                      <Terminal size={12} /> zsh: ludex
                     </span>
                     <button type="button" className="terminal-copy" onClick={copy}>
                       {copied ? <Check size={13} /> : <Copy size={13} />}
@@ -115,11 +115,11 @@ export function OpenSource() {
               <div className="os-badges">
                 {HAS_REPO ? (
                   <a className="os-badge" href={LICENSE_URL} target="_blank" rel="noreferrer">
-                    <GitFork size={13} /> {t('mitLicense')}
+                    <GitFork size={13} /> {t('gplLicense')}
                   </a>
                 ) : (
                   <span className="os-badge">
-                    <GitFork size={13} /> {t('mitLicense')}
+                    <GitFork size={13} /> {t('gplLicense')}
                   </span>
                 )}
                 <span className="os-badge">{HAS_REPO ? t('publicIssues') : t('prWelcome')}</span>

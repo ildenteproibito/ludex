@@ -50,10 +50,6 @@ export function Hero() {
             <div className="mock-sheen" aria-hidden="true" />
           </div>
 
-          <span className="float-chip float-chip-a">
-            <span className="dot-live" /> {t('chipStores')}
-          </span>
-          <span className="float-chip float-chip-b">{t('chipLibrary')}</span>
           <span className="float-chip float-chip-c">
             <kbd>Ctrl</kbd>
             <kbd>K</kbd> {t('chipJump')}

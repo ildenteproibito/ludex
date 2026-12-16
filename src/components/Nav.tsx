@@ -63,7 +63,7 @@ export function Nav() {
               <kbd>Ctrl K</kbd>
             </button>
             <LanguageSwitcher />
-            <a className="btn btn-primary btn-sm nav-dl" href="/download/Ludex-Setup.exe">
+            <a className="btn btn-primary btn-sm nav-dl" href="#download">
               <Download size={15} />
               <span>{t('download')}</span>
             </a>

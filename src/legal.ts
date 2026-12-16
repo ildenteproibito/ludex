@@ -52,7 +52,7 @@ const en: Record<LegalId, LegalDoc> = {
     updated: '13 December 2026',
     sections: [
       { id: 'accept', title: 'Acceptance', body: ['By using this site you accept these terms. If you do not accept them, do not use the site.'] },
-      { id: 'license', title: 'Licence', body: ['The source code is released under the MIT licence. You can use it, change it and share it, also in a commercial product, if you keep the copyright and licence notices.'] },
+      { id: 'license', title: 'Licence', body: ['The source code is released under the GPL-3.0 licence. You can use it, study it, change it and share it. If you share a changed version, you must keep the same licence and publish the source code.'] },
       { id: 'use', title: 'Allowed use', list: ['Do not use the site for unlawful purposes.', 'Do not present Ludex as your own product.', 'Do not remove the licence or the credits.', 'Do not attack, overload or try to break the service.'] },
       { id: 'games', title: 'Game names and artwork', body: ['Game titles, covers and screenshots belong to their owners. Ludex is not affiliated with Valve, Epic Games, CD Projekt or Microsoft.'] },
       { id: 'warranty', title: 'No warranty', body: ['The site is provided “as is”. There is no guarantee that it is always online, complete or free of errors.'] },
@@ -67,7 +67,7 @@ const en: Record<LegalId, LegalDoc> = {
     sections: [
       { id: 'what', title: 'What cookies are', body: ['A cookie is a small file a site can save in your browser. Similar values can also be saved with localStorage, which is not a cookie but works in a similar way.'] },
       { id: 'used', title: 'Cookies we use', body: ['None. The site does not set cookies and does not use third-party cookies.'] },
-      { id: 'local', title: 'Local values on this device', body: ['The browser may hold these values, which are never sent to a server:'], list: ['ludex_site_lang — the language you picked.', 'ludex-favorites — the hearts of the demo library.'] },
+      { id: 'local', title: 'Local values on this device', body: ['The browser may hold these values, which are never sent to a server:'], list: ['ludex_site_lang: the language you picked.', 'ludex-favorites: the hearts of the demo library.'] },
       { id: 'ads', title: 'Analytics and advertising', body: ['No analytics, no advertising, no profiling. No data is sold or shared.'] },
       { id: 'manage', title: 'How to delete them', body: ['Use the button below, or clear the site data from your browser settings. You can also open the same page in a private window: nothing is kept after you close it.'] },
       { id: 'changes', title: 'Changes', body: ['If the site starts to use cookies, this page is updated before the change.'] },
@@ -110,7 +110,7 @@ const it: Record<LegalId, LegalDoc> = {
     updated: '13 dicembre 2026',
     sections: [
       { id: 'accept', title: 'Accettazione', body: ['Usando questo sito accetti questi termini. Se non li accetti, non usare il sito.'] },
-      { id: 'license', title: 'Licenza', body: ['Il codice sorgente è pubblicato con licenza MIT. Puoi usarlo, modificarlo e condividerlo, anche in un prodotto commerciale, se mantieni le note di copyright e di licenza.'] },
+      { id: 'license', title: 'Licenza', body: ['Il codice sorgente è pubblicato con licenza GPL-3.0. Puoi usarlo, studiarlo, modificarlo e condividerlo. Se condividi una versione modificata, devi mantenere la stessa licenza e pubblicare il codice sorgente.'] },
       { id: 'use', title: 'Uso consentito', list: ['Non usare il sito per scopi illeciti.', 'Non presentare Ludex come un tuo prodotto.', 'Non rimuovere la licenza o i crediti.', 'Non attaccare, sovraccaricare o provare a rompere il servizio.'] },
       { id: 'games', title: 'Nomi e immagini dei giochi', body: ['Titoli, copertine e screenshot dei giochi appartengono ai rispettivi proprietari. Ludex non è affiliato con Valve, Epic Games, CD Projekt o Microsoft.'] },
       { id: 'warranty', title: 'Nessuna garanzia', body: ['Il sito è fornito “così com’è”. Non c’è garanzia che sia sempre online, completo o senza errori.'] },
@@ -125,7 +125,7 @@ const it: Record<LegalId, LegalDoc> = {
     sections: [
       { id: 'what', title: 'Cosa sono i cookie', body: ['Un cookie è un piccolo file che un sito può salvare nel browser. Valori simili si possono salvare anche con localStorage, che non è un cookie ma funziona in modo simile.'] },
       { id: 'used', title: 'Cookie che usiamo', body: ['Nessuno. Il sito non imposta cookie e non usa cookie di terze parti.'] },
-      { id: 'local', title: 'Valori locali su questo dispositivo', body: ['Il browser può contenere questi valori, che non vengono mai inviati a un server:'], list: ['ludex_site_lang — la lingua che hai scelto.', 'ludex-favorites — i cuori della libreria demo.'] },
+      { id: 'local', title: 'Valori locali su questo dispositivo', body: ['Il browser può contenere questi valori, che non vengono mai inviati a un server:'], list: ['ludex_site_lang: la lingua che hai scelto.', 'ludex-favorites: i cuori della libreria demo.'] },
       { id: 'ads', title: 'Statistiche e pubblicità', body: ['Nessuna statistica, nessuna pubblicità, nessun profilo. Nessun dato viene venduto o condiviso.'] },
       { id: 'manage', title: 'Come cancellarli', body: ['Usa il pulsante qui sotto, oppure cancella i dati del sito dalle impostazioni del browser. Puoi anche aprire la pagina in una finestra privata: alla chiusura non resta nulla.'] },
       { id: 'changes', title: 'Modifiche', body: ['Se il sito inizierà a usare cookie, questa pagina sarà aggiornata prima del cambiamento.'] },
@@ -168,7 +168,7 @@ const es: Record<LegalId, LegalDoc> = {
     updated: '13 de diciembre de 2026',
     sections: [
       { id: 'accept', title: 'Aceptación', body: ['Al usar este sitio aceptas estos términos. Si no los aceptas, no uses el sitio.'] },
-      { id: 'license', title: 'Licencia', body: ['El código fuente se publica con licencia MIT. Puedes usarlo, cambiarlo y compartirlo, también en un producto comercial, si mantienes los avisos de copyright y de licencia.'] },
+      { id: 'license', title: 'Licencia', body: ['El código fuente se publica con licencia GPL-3.0. Puedes usarlo, estudiarlo, cambiarlo y compartirlo. Si compartes una versión modificada, debes mantener la misma licencia y publicar el código fuente.'] },
       { id: 'use', title: 'Uso permitido', list: ['No uses el sitio para fines ilegales.', 'No presentes Ludex como tu producto.', 'No quites la licencia ni los créditos.', 'No ataques, sobrecargues ni intentes romper el servicio.'] },
       { id: 'games', title: 'Nombres e imágenes de los juegos', body: ['Los títulos, las carátulas y las capturas pertenecen a sus dueños. Ludex no está afiliado con Valve, Epic Games, CD Projekt ni Microsoft.'] },
       { id: 'warranty', title: 'Sin garantía', body: ['El sitio se ofrece “tal cual”. No hay garantía de que esté siempre en línea, completo o sin errores.'] },
@@ -183,7 +183,7 @@ const es: Record<LegalId, LegalDoc> = {
     sections: [
       { id: 'what', title: 'Qué son las cookies', body: ['Una cookie es un archivo pequeño que un sitio puede guardar en tu navegador. Valores parecidos se pueden guardar con localStorage, que no es una cookie pero funciona de forma similar.'] },
       { id: 'used', title: 'Cookies que usamos', body: ['Ninguna. El sitio no pone cookies y no usa cookies de terceros.'] },
-      { id: 'local', title: 'Valores locales en este dispositivo', body: ['El navegador puede tener estos valores, que nunca se envían a un servidor:'], list: ['ludex_site_lang — el idioma que elegiste.', 'ludex-favorites — los corazones de la biblioteca de la demo.'] },
+      { id: 'local', title: 'Valores locales en este dispositivo', body: ['El navegador puede tener estos valores, que nunca se envían a un servidor:'], list: ['ludex_site_lang: el idioma que elegiste.', 'ludex-favorites: los corazones de la biblioteca de la demo.'] },
       { id: 'ads', title: 'Estadísticas y publicidad', body: ['Sin estadísticas, sin publicidad, sin perfiles. Ningún dato se vende ni se comparte.'] },
       { id: 'manage', title: 'Cómo borrarlos', body: ['Usa el botón de abajo, o borra los datos del sitio desde los ajustes del navegador. También puedes abrir la página en una ventana privada: al cerrarla no queda nada.'] },
       { id: 'changes', title: 'Cambios', body: ['Si el sitio empieza a usar cookies, esta página se actualiza antes del cambio.'] },
@@ -226,7 +226,7 @@ const fr: Record<LegalId, LegalDoc> = {
     updated: '13 décembre 2026',
     sections: [
       { id: 'accept', title: 'Acceptation', body: ['En utilisant ce site, vous acceptez ces conditions. Si vous ne les acceptez pas, n’utilisez pas le site.'] },
-      { id: 'license', title: 'Licence', body: ['Le code source est publié sous licence MIT. Vous pouvez l’utiliser, le modifier et le partager, même dans un produit commercial, si vous gardez les mentions de copyright et de licence.'] },
+      { id: 'license', title: 'Licence', body: ['Le code source est publié sous licence GPL-3.0. Vous pouvez l’utiliser, l’étudier, le modifier et le partager. Si vous partagez une version modifiée, vous devez garder la même licence et publier le code source.'] },
       { id: 'use', title: 'Usage autorisé', list: ['N’utilisez pas le site à des fins illégales.', 'Ne présentez pas Ludex comme votre produit.', 'Ne retirez pas la licence ni les crédits.', 'N’attaquez pas, ne surchargez pas et n’essayez pas de casser le service.'] },
       { id: 'games', title: 'Noms et visuels des jeux', body: ['Les titres, les jaquettes et les captures appartiennent à leurs propriétaires. Ludex n’est pas affilié à Valve, Epic Games, CD Projekt ou Microsoft.'] },
       { id: 'warranty', title: 'Aucune garantie', body: ['Le site est fourni « tel quel ». Aucune garantie qu’il soit toujours en ligne, complet ou sans erreur.'] },
@@ -241,7 +241,7 @@ const fr: Record<LegalId, LegalDoc> = {
     sections: [
       { id: 'what', title: 'Ce qu’est un cookie', body: ['Un cookie est un petit fichier qu’un site peut enregistrer dans votre navigateur. Des valeurs similaires peuvent être gardées avec localStorage, qui n’est pas un cookie mais fonctionne de la même façon.'] },
       { id: 'used', title: 'Cookies utilisés', body: ['Aucun. Le site ne pose pas de cookie et n’utilise pas de cookies tiers.'] },
-      { id: 'local', title: 'Valeurs locales sur cet appareil', body: ['Le navigateur peut contenir ces valeurs, jamais envoyées à un serveur :'], list: ['ludex_site_lang — la langue choisie.', 'ludex-favorites — les cœurs de la bibliothèque de la démo.'] },
+      { id: 'local', title: 'Valeurs locales sur cet appareil', body: ['Le navigateur peut contenir ces valeurs, jamais envoyées à un serveur :'], list: ['ludex_site_lang : la langue choisie.', 'ludex-favorites : les cœurs de la bibliothèque de la démo.'] },
       { id: 'ads', title: 'Statistiques et publicité', body: ['Aucune statistique, aucune publicité, aucun profilage. Aucune donnée n’est vendue ni partagée.'] },
       { id: 'manage', title: 'Comment les effacer', body: ['Utilisez le bouton ci-dessous, ou effacez les données du site dans les réglages du navigateur. Vous pouvez aussi ouvrir la page en fenêtre privée : rien ne reste à la fermeture.'] },
       { id: 'changes', title: 'Modifications', body: ['Si le site commence à utiliser des cookies, cette page sera mise à jour avant le changement.'] },

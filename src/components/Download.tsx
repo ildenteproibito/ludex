@@ -47,7 +47,7 @@ export function Download() {
   }, [])
 
   const bytes = setupBytes ?? (manifest && manifest.setupSize ? manifest.setupSize : 0)
-  const size = bytes > 0 ? (bytes / 1048576).toFixed(2) + ' MB' : '—'
+  const size = bytes > 0 ? (bytes / 1048576).toFixed(2) + ' MB' : 'n/a'
 
   return (
     <section className="section download" id="download">
@@ -55,7 +55,7 @@ export function Download() {
         <Reveal>
           <div className="section-head">
             <span className="eyebrow">
-              <span className="eyebrow-num">04</span> {t('dlEyebrow')}
+              <span className="eyebrow-num">05</span> {t('dlEyebrow')}
             </span>
             <h2>{t('dlTitle')}</h2>
             <p className="lead">{t('dlLead')}</p>
@@ -67,7 +67,7 @@ export function Download() {
             <div className="dl-card">
               <div className="dl-row">
                 <span>{t('dlVersion')}</span>
-                <b>{manifest ? 'v' + manifest.version : '—'}</b>
+                <b>{manifest ? 'v' + manifest.version : 'n/a'}</b>
               </div>
               <div className="dl-row">
                 <span>{t('dlSize')}</span>

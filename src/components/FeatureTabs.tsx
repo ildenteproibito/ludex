@@ -67,7 +67,7 @@ export function FeatureTabs() {
               <img
                 className="shot"
                 src={current.src}
-                alt={`Ludex — ${t(current.label)}`}
+                alt={`Ludex: ${t(current.label)}`}
                 width={1600}
                 height={875}
               />

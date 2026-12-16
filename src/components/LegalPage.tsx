@@ -22,7 +22,7 @@ export function LegalPage({ id }: { id: LegalId }) {
   }
 
   useEffect(() => {
-    document.title = `${doc.title} — Ludex`
+    document.title = `${doc.title} | Ludex`
     window.scrollTo(0, 0)
   }, [doc.title])
 
@@ -134,7 +134,7 @@ export function LegalPage({ id }: { id: LegalId }) {
 
       <footer className="legal-page-foot">
         <div className="container legal-foot-inner">
-          <span>© 2026 Ludex contributors · MIT</span>
+          <span>© 2026 Ludex contributors · GPL-3.0</span>
           <nav aria-label={t('legalFooter')}>
             {legalIds.map((other) => (
               <a key={other} href={legalPaths[other]} aria-current={other === id ? 'page' : undefined}>

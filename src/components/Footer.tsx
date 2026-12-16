@@ -23,7 +23,7 @@ const projectLinks: Array<[LangKey, string]> = HAS_REPO
   ? [
       ['footerGithub', REPO_URL],
       ['footerIssues', ISSUES_URL],
-      ['mitLicense', LICENSE_URL],
+      ['gplLicense', LICENSE_URL],
     ]
   : []
 
@@ -163,7 +163,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© 2026 Ludex contributors · MIT</span>
+          <span>© 2026 Ludex contributors · GPL-3.0</span>
           <span className="footer-legal">{t('footerLegal')}</span>
           <nav className="footer-legal-links" aria-label={t('legalFooter')}>
             {legalIds.map((id) => (

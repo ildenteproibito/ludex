@@ -3,6 +3,7 @@ import { Hero } from './components/Hero'
 import { Marquee } from './components/Marquee'
 import { LibraryDemo } from './components/LibraryDemo'
 import { FeatureTabs } from './components/FeatureTabs'
+import { Trailer } from './components/Trailer'
 import { Features } from './components/Features'
 import { Download } from './components/Download'
 import { OpenSource } from './components/OpenSource'
@@ -27,6 +28,7 @@ export default function App() {
             <Marquee />
             <LibraryDemo />
             <FeatureTabs />
+            <Trailer />
             <Features />
             <Download />
             <OpenSource />
