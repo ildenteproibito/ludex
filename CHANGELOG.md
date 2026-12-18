@@ -4,6 +4,11 @@ Le modifiche principali di Ludex.
 
 ## [0.3.2] - 2026-12-16
 
+[Scan] Skip installers, helpers, store clients and non-game Xbox entries during the PC scan
+[Scan] Keep one main executable for each custom game folder and use readable game titles
+[Artwork] Match SteamGridDB covers for executable names, CamelCase titles and edition suffixes
+[Artwork] Fall back to a title search when a Steam AppID has no SteamGridDB mapping
+[Steam] Skip software apps such as Wallpaper Engine during the scan
 [GUI] Remove the lime outline from the app and setup icons (5909c55) by @ildenteproibito
 [Update] Show an update popup at startup with update now or wait (a9b7605) by @ildenteproibito
 [Update] Compare versions instead of strings (cf9dcc3) by @ildenteproibito

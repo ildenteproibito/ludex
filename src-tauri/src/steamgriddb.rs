@@ -480,64 +480,169 @@ impl SteamGridDb {
             .collect()
     }
 
+    /// Chooses the best SteamGridDB result for a title. It accepts an exact normalized
+    /// match first, then a close prefix match (for example an edition suffix).
+    fn pick_search_result(items: &[Value], title: &str) -> Option<i64> {
+        let cleaned = crate::scanner::clean_game_title(title);
+        let mut wanted = Self::normalize(&cleaned);
+        if wanted.is_empty() {
+            wanted = Self::normalize(title);
+        }
+        if wanted.is_empty() {
+            return None;
+        }
+        let candidates: Vec<(&str, i64, String)> = items
+            .iter()
+            .filter_map(|item| {
+                let name = item
+                    .get("name")
+                    .or_else(|| item.get("title"))
+                    .and_then(Value::as_str)?;
+                let id = item.get("id").and_then(Value::as_i64)?;
+                Some((name, id, Self::normalize(name)))
+            })
+            .collect();
+        if let Some((_, id, _)) = candidates
+            .iter()
+            .find(|(_, _, normalized)| *normalized == wanted)
+        {
+            return Some(*id);
+        }
+        let mut variants = vec![wanted.clone()];
+        for edition in [
+            "digitaldeluxeedition",
+            "deluxeedition",
+            "ultimateedition",
+            "premiumedition",
+            "goldedition",
+            "completeedition",
+            "standardedition",
+            "gameoftheyearedition",
+            "gotyedition",
+            "definitiveedition",
+            "dayoneedition",
+            "specialedition",
+            "collectorsedition",
+        ] {
+            if let Some(stripped) = wanted.strip_suffix(edition)
+                && stripped.len() >= 3
+                && !variants.iter().any(|variant| variant == stripped)
+            {
+                variants.push(stripped.to_owned());
+            }
+        }
+        let mut best: Option<(&str, i64, String)> = None;
+        for (name, id, normalized) in candidates {
+            if normalized.len() < 6 {
+                continue;
+            }
+            for variant in &variants {
+                if *variant == normalized {
+                    return Some(id);
+                }
+                if !(variant.starts_with(&normalized) || normalized.starts_with(variant)) {
+                    continue;
+                }
+                let (shorter, longer) = if variant.len() <= normalized.len() {
+                    (variant.len(), normalized.len())
+                } else {
+                    (normalized.len(), variant.len())
+                };
+                if longer - shorter > 12 || (shorter * 100) / longer < 70 {
+                    continue;
+                }
+                if best
+                    .as_ref()
+                    .is_none_or(|(_, _, current)| normalized.len() > current.len())
+                {
+                    best = Some((name, id, normalized.clone()));
+                }
+                break;
+            }
+        }
+        best.map(|(_, id, _)| id)
+    }
+
     async fn resolve_game_id(&self, game: &Game) -> Result<Option<i64>, String> {
         if let Some(app_id) = game
             .source_id
             .strip_prefix("steam:")
             .and_then(|v| v.parse::<u64>().ok())
         {
-            let result = self
+            if let Ok(result) = self
                 .sgdb_json(&["games", "steam", &app_id.to_string()], false)
-                .await?;
-            return Ok(result
-                .get("data")
-                .and_then(|d| d.get("id"))
-                .and_then(Value::as_i64)
-                .or_else(|| {
-                    result
-                        .get("data")
-                        .and_then(Value::as_array)
-                        .and_then(|a| a.first())
-                        .and_then(|v| v.get("id"))
-                        .and_then(Value::as_i64)
-                }));
+                .await
+                && let Some(id) = result
+                    .get("data")
+                    .and_then(|data| data.get("id"))
+                    .and_then(Value::as_i64)
+                    .or_else(|| {
+                        result
+                            .get("data")
+                            .and_then(Value::as_array)
+                            .and_then(|items| items.first())
+                            .and_then(|item| item.get("id"))
+                            .and_then(Value::as_i64)
+                    })
+            {
+                return Ok(Some(id));
+            }
         }
         if let Some(gog_id) = game
             .source_id
             .strip_prefix("gog:")
             .filter(|value| value.chars().all(|c| c.is_ascii_digit()))
         {
-            let result = self.sgdb_json(&["games", "gog", gog_id], false).await?;
-            return Ok(result
-                .get("data")
-                .and_then(|data| data.get("id"))
-                .and_then(Value::as_i64)
-                .or_else(|| {
-                    result
-                        .get("data")
-                        .and_then(Value::as_array)
-                        .and_then(|items| items.first())
-                        .and_then(|item| item.get("id"))
-                        .and_then(Value::as_i64)
-                }));
+            if let Ok(result) = self.sgdb_json(&["games", "gog", gog_id], false).await
+                && let Some(id) = result
+                    .get("data")
+                    .and_then(|data| data.get("id"))
+                    .and_then(Value::as_i64)
+                    .or_else(|| {
+                        result
+                            .get("data")
+                            .and_then(Value::as_array)
+                            .and_then(|items| items.first())
+                            .and_then(|item| item.get("id"))
+                            .and_then(Value::as_i64)
+                    })
+            {
+                return Ok(Some(id));
+            }
         }
-        let result = self
-            .sgdb_json(&["search", "autocomplete", &game.title], false)
-            .await?;
-        let wanted = Self::normalize(&game.title);
-        Ok(result
-            .get("data")
-            .and_then(Value::as_array)
-            .and_then(|items| {
-                items.iter().find(|item| {
-                    item.get("name")
-                        .or_else(|| item.get("title"))
-                        .and_then(Value::as_str)
-                        .is_some_and(|name| Self::normalize(name) == wanted)
-                })
-            })
-            .and_then(|item| item.get("id"))
-            .and_then(Value::as_i64))
+        let mut queries = vec![game.title.trim().to_owned()];
+        let cleaned = crate::scanner::clean_game_title(&game.title);
+        if !cleaned.is_empty()
+            && !queries
+                .iter()
+                .any(|query| query.eq_ignore_ascii_case(&cleaned))
+        {
+            queries.push(cleaned);
+        }
+        for query in queries {
+            if query.is_empty() {
+                continue;
+            }
+            let result = match self
+                .sgdb_json(&["search", "autocomplete", &query], false)
+                .await
+            {
+                Ok(value) => value,
+                Err(error) => {
+                    crate::debug_log!(
+                        "Ricerca SteamGridDB non riuscita per {}: {error}",
+                        game.title
+                    );
+                    continue;
+                }
+            };
+            if let Some(items) = result.get("data").and_then(Value::as_array)
+                && let Some(id) = Self::pick_search_result(items, &game.title)
+            {
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
     }
 
     async fn download(&self, url: &str, stem: &Path) -> Result<String, String> {
@@ -1068,6 +1173,32 @@ mod tests {
         SteamGridDb, is_official_announcement, legacy_artwork_path, steam_language,
         strip_steam_markup,
     };
+
+    #[test]
+    fn search_results_accept_forza_horizon_6_and_executable_variants() {
+        let items = vec![
+            serde_json::json!({"id": 19719, "name": "Forza Horizon"}),
+            serde_json::json!({"id": 5287648, "name": "Forza Horizon 5"}),
+            serde_json::json!({"id": 5503911, "name": "Forza Horizon 6"}),
+            serde_json::json!({"id": 35413, "name": "Forza Horizon 4"}),
+        ];
+        assert_eq!(
+            SteamGridDb::pick_search_result(&items, "Forza Horizon 6"),
+            Some(5503911)
+        );
+        assert_eq!(
+            SteamGridDb::pick_search_result(&items, "ForzaHorizon6-Win64-Shipping"),
+            Some(5503911)
+        );
+        assert_eq!(
+            SteamGridDb::pick_search_result(&items, "Forza Horizon 6 - Deluxe Edition"),
+            Some(5503911)
+        );
+        assert_eq!(
+            SteamGridDb::pick_search_result(&items, "Coloring Game 5"),
+            None
+        );
+    }
 
     #[test]
     fn legacy_steam_artwork_is_reused_from_the_existing_data_folder() {

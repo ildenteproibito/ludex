@@ -1922,44 +1922,137 @@ fn remove_scan_folder(path: String, state: State<'_, AppDatabase>) -> Result<Vec
     Ok(folders)
 }
 
+fn custom_game_group(root: &Path, executable: &Path) -> PathBuf {
+    let Ok(relative) = executable.strip_prefix(root) else {
+        return root.to_path_buf();
+    };
+    let components: Vec<_> = relative.components().collect();
+    if components.len() <= 1 {
+        return root.to_path_buf();
+    }
+    let mut group = root.join(components[0].as_os_str());
+    while group != root {
+        let generic = group
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(scanner::is_generic_game_directory);
+        if !generic {
+            break;
+        }
+        match group.parent() {
+            Some(parent) if parent.starts_with(root) => group = parent.to_path_buf(),
+            _ => break,
+        }
+    }
+    group
+}
+
+fn custom_game_title(group: &Path, executable: &Path, root: &Path) -> String {
+    let executable_title = executable
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .map(scanner::clean_game_title)
+        .unwrap_or_default();
+    if let Some(name) = group.file_name().and_then(|name| name.to_str()) {
+        let lower = name.trim().to_ascii_lowercase();
+        let broad_root = group == root
+            && (scanner::is_generic_game_directory(name)
+                || lower == "programs"
+                || lower == "steamlibrary"
+                || lower.len() <= 2);
+        let cleaned = scanner::clean_game_title(name);
+        if !broad_root && !cleaned.is_empty() && !scanner::is_generic_game_directory(&cleaned) {
+            return cleaned;
+        }
+    }
+    executable_title
+}
+
+/// Scans custom folders for games only. Installers, helpers and store clients are ignored,
+/// and each game folder contributes at most one executable (the most likely main one).
 fn scan_custom_folders(folders: Vec<String>) -> Vec<scanner::DiscoveredGame> {
     let mut discovered = Vec::new();
+    let mut seen_executables = std::collections::HashSet::<String>::new();
     for folder in folders {
         let root = PathBuf::from(folder);
         if !root.is_dir() {
             continue;
         }
-        let mut stack = vec![(root, 0usize)];
+        let mut candidates = std::collections::HashMap::<
+            PathBuf,
+            (PathBuf, String, u64),
+        >::new();
+        let mut stack = vec![(root.clone(), 0usize)];
         let mut count = 0usize;
         while let Some((dir, depth)) = stack.pop() {
-            if depth > 4 || count > 10000 {
+            if depth > 4 || count > 20000 {
                 continue;
             }
-            let Ok(entries) = std::fs::read_dir(dir) else {
+            let Ok(entries) = std::fs::read_dir(&dir) else {
                 continue;
             };
             for entry in entries.flatten() {
                 let path = entry.path();
                 if path.is_dir() {
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    let generic_game_folder = matches!(
+                        name.to_ascii_lowercase().as_str(),
+                        "bin" | "binaries" | "x64" | "x86" | "win64" | "win32" | "bin64"
+                    );
+                    if scanner::is_skipped_scan_directory(&name)
+                        && !(depth > 0 && generic_game_folder)
+                    {
+                        continue;
+                    }
                     stack.push((path, depth + 1));
                     continue;
                 }
                 if !path
                     .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+                    .is_some_and(|extension| extension.eq_ignore_ascii_case("exe"))
                 {
                     continue;
                 }
                 count += 1;
-                let Some(title) = path.file_stem().and_then(|v| v.to_str()) else {
+                let Some(stem) = path.file_stem().and_then(|value| value.to_str()) else {
                     continue;
                 };
+                if scanner::is_non_game_executable(stem) {
+                    continue;
+                }
+                let size = path
+                    .metadata()
+                    .map(|metadata| metadata.len())
+                    .unwrap_or(0);
+                if size < 16 * 1024 {
+                    continue;
+                }
+                let group = custom_game_group(&root, &path);
+                let title = custom_game_title(&group, &path, &root);
+                if title.is_empty() || scanner::is_non_game_title(&title) {
+                    continue;
+                }
+                let score = scanner::executable_priority(&path, &title);
+                let replace = candidates
+                    .get(&group)
+                    .is_none_or(|(_, _, current)| score > *current);
+                if replace {
+                    candidates.insert(group, (path, title, score));
+                }
+            }
+        }
+        let mut games: Vec<_> = candidates
+            .into_values()
+            .filter_map(|(path, title, _)| {
                 let target = path.to_string_lossy().into_owned();
+                if !seen_executables.insert(target.to_ascii_lowercase()) {
+                    return None;
+                }
                 let install_path = path
                     .parent()
                     .map(|parent| parent.to_string_lossy().into_owned());
-                discovered.push(scanner::DiscoveredGame {
-                    title: title.to_owned(),
+                Some(scanner::DiscoveredGame {
+                    title,
                     platform: "Custom".into(),
                     launch_target: target.clone(),
                     launch_kind: "exe".into(),
@@ -1967,11 +2060,80 @@ fn scan_custom_folders(folders: Vec<String>) -> Vec<scanner::DiscoveredGame> {
                     source_id: format!("custom:{target}"),
                     install_path,
                     disk_size_bytes: None,
-                });
-            }
+                })
+            })
+            .collect();
+        games.sort_by(|left, right| left.title.to_lowercase().cmp(&right.title.to_lowercase()));
+        discovered.extend(games);
+    }
+    discovered
+}
+
+const NON_GAME_STEAM_APP_IDS: &[&str] = &[
+    "431960", // Wallpaper Engine
+    "228980", // Steamworks Common Redistributables
+    "993090", // Lossless Scaling
+    "1009850", // OVR Advanced Settings
+];
+
+fn steam_app_type_is_game(kind: &str) -> bool {
+    !matches!(
+        kind,
+        "software" | "video" | "music" | "hardware" | "advertising" | "series" | "episode"
+    )
+}
+
+/// Drops Steam apps that the store marks as software, video or hardware instead of games.
+/// If the store check fails, the app is kept so a network problem never hides games.
+async fn drop_steam_non_games(
+    discovered: Vec<scanner::DiscoveredGame>,
+) -> Vec<scanner::DiscoveredGame> {
+    let Ok(client) = shared_http_client() else {
+        return discovered;
+    };
+    let mut checks = tokio::task::JoinSet::new();
+    for (index, game) in discovered.iter().enumerate() {
+        let Some(app_id) = game.source_id.strip_prefix("steam:") else {
+            checks.spawn(async move { (index, true) });
+            continue;
+        };
+        if !app_id.chars().all(|character| character.is_ascii_digit()) {
+            checks.spawn(async move { (index, true) });
+            continue;
+        }
+        if NON_GAME_STEAM_APP_IDS.contains(&app_id) {
+            checks.spawn(async move { (index, false) });
+            continue;
+        }
+        let client = client.clone();
+        let app_id = app_id.to_owned();
+        checks.spawn(async move {
+            let url = format!(
+                "https://store.steampowered.com/api/appdetails?appids={app_id}&filters=basic&l=italian"
+            );
+            let keep = match client.get(url).timeout(Duration::from_secs(4)).send().await {
+                Ok(response) => match bounded_response_json(response).await {
+                    Ok(json) => json[&app_id]["data"]["type"]
+                        .as_str()
+                        .is_none_or(steam_app_type_is_game),
+                    Err(_) => true,
+                },
+                Err(_) => true,
+            };
+            (index, keep)
+        });
+    }
+    let mut keep = vec![true; discovered.len()];
+    while let Some(result) = checks.join_next().await {
+        if let Ok((index, is_game)) = result {
+            keep[index] = is_game;
         }
     }
     discovered
+        .into_iter()
+        .enumerate()
+        .filter_map(|(index, game)| keep[index].then_some(game))
+        .collect()
 }
 
 async fn sync_artwork_internal(app: &AppHandle, state: &AppDatabase) -> Result<Vec<Game>, String> {
@@ -2146,6 +2308,7 @@ async fn import_store_libraries(state: State<'_, AppDatabase>) -> Result<Vec<Sto
         .await
         .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())?;
+    let discovered = drop_steam_non_games(discovered).await;
 
     let mut found = std::collections::HashMap::<&str, i64>::new();
     for game in &discovered {
@@ -2201,6 +2364,7 @@ async fn scan_pc(app: AppHandle, state: State<'_, AppDatabase>) -> Result<Vec<Ga
         .await
         .map_err(|error| error.to_string())?
         .map_err(|error| error.to_string())?;
+    let discovered = drop_steam_non_games(discovered).await;
     let custom_folders = {
         let db = state.0.lock().map_err(|error| error.to_string())?;
         serde_json::from_str::<Vec<String>>(
@@ -3156,10 +3320,72 @@ pub fn run() {
 mod core_regression_tests {
     use super::{
         copy_missing_data, has_unsafe_launch_characters, import_custom_covers_from,
-        parse_steam_release_date, validate_apps_folder_uri, validate_epic_launch_uri,
-        validate_http_url, validate_steam_launch_uri,
+        parse_steam_release_date, scan_custom_folders, steam_app_type_is_game,
+        validate_apps_folder_uri, validate_epic_launch_uri, validate_http_url,
+        validate_steam_launch_uri,
     };
     use std::path::Path;
+
+    #[test]
+    fn custom_folder_scan_keeps_only_games_and_uses_readable_titles() {
+        let root = std::env::temp_dir().join(format!(
+            "game-launcher-custom-scan-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let write_exe = |relative: &str, size: usize| {
+            let path = root.join(relative);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, vec![0u8; size]).unwrap();
+        };
+        write_exe(
+            "Forza Horizon 6/Binaries/Win64/ForzaHorizon6-Win64-Shipping.exe",
+            200_000,
+        );
+        write_exe(
+            "Forza Horizon 6/EasyAntiCheat/EasyAntiCheat_EOS_Setup.exe",
+            100_000,
+        );
+        write_exe("Forza Horizon 6/unins000.exe", 100_000);
+        write_exe("_CommonRedist/vcredist_x64.exe", 200_000);
+        write_exe("Some Program/setup.exe", 200_000);
+        write_exe(
+            "Wallpaper Engine Launcher/launcher.exe",
+            200_000,
+        );
+        write_exe("ItTakesTwo/ItTakesTwo.exe", 100_000);
+        write_exe("ItTakesTwo/UnityCrashHandler64.exe", 100_000);
+
+        let games = scan_custom_folders(vec![root.to_string_lossy().into_owned()]);
+        let titles: Vec<_> = games.iter().map(|game| game.title.as_str()).collect();
+        assert_eq!(titles, vec!["Forza Horizon 6", "It Takes Two"]);
+        assert!(games
+            .iter()
+            .all(|game| !game.launch_target.to_ascii_lowercase().contains("vcredist")));
+        assert!(games
+            .iter()
+            .all(|game| !game.launch_target.to_ascii_lowercase().contains("setup")));
+        assert!(games
+            .iter()
+            .all(|game| !game.launch_target.to_ascii_lowercase().contains("crashhandler")));
+        assert_eq!(
+            games
+                .iter()
+                .find(|game| game.title == "Forza Horizon 6")
+                .unwrap()
+                .launch_target,
+            root.join("Forza Horizon 6")
+                .join("Binaries")
+                .join("Win64")
+                .join("ForzaHorizon6-Win64-Shipping.exe")
+                .to_string_lossy()
+        );
+        let _ = std::fs::remove_dir_all(&root);
+
+        assert!(steam_app_type_is_game("game"));
+        assert!(!steam_app_type_is_game("software"));
+        assert!(!steam_app_type_is_game("video"));
+    }
 
     #[test]
     fn disk_size_walks_nested_directories_and_resolves_executable_parent() {

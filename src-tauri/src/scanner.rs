@@ -191,6 +191,7 @@ fn scan_xbox() -> anyhow::Result<Vec<DiscoveredGame>> {
                 let title = ["DisplayName", "Title", "Name"]
                     .iter()
                     .find_map(|tag| xml_element_text(&config, tag))
+                    .filter(|value| !value.trim().is_empty() && !value.starts_with("ms-resource:"))
                     .or_else(|| {
                         game_root
                             .file_name()
@@ -198,6 +199,23 @@ fn scan_xbox() -> anyhow::Result<Vec<DiscoveredGame>> {
                             .map(str::to_owned)
                     })
                     .unwrap_or_else(|| identity_name.clone());
+                let package_name = package
+                    .and_then(|package| package.get("Name"))
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or_default();
+                let has_executable = config.to_ascii_lowercase().contains(".exe")
+                    || manifest.to_ascii_lowercase().contains(".exe")
+                    || xml_attribute(&manifest, "Application", "Executable").is_some();
+                if !has_executable
+                    || is_non_game_title(&title)
+                    || is_non_game_title(&identity_name)
+                    || package_name.starts_with("Microsoft.Xbox")
+                    || package_name.starts_with("Microsoft.Gaming")
+                    || package_name.starts_with("Microsoft.Windows")
+                    || package_name.starts_with("Microsoft.UI")
+                {
+                    continue;
+                }
                 let application_id = xml_attribute(&manifest, "Application", "Id");
                 let family = package
                     .and_then(|package| package.get("PackageFamilyName"))
@@ -439,6 +457,312 @@ fn normalize_path(value: &str) -> PathBuf {
     normalize_windows_path(value)
 }
 
+/// Turns executable stems and folder names into readable search titles.
+/// For example `ForzaHorizon6-Win64-Shipping` becomes `Forza Horizon 6`.
+pub fn clean_game_title(value: &str) -> String {
+    let mut text = value.trim().to_string();
+    let lower = text.to_ascii_lowercase();
+    for suffix in [
+        "-win64-shipping",
+        "-win32-shipping",
+        "-shipping",
+        "-win64",
+        "-win32",
+        "-launcher",
+        "-steam",
+        "-epic",
+        "-gog",
+        "-xbox",
+        " (64-bit)",
+        " (x64)",
+        " [x64]",
+        " x64",
+        " x86",
+    ] {
+        if lower.ends_with(suffix) {
+            text.truncate(text.len() - suffix.len());
+            break;
+        }
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let mut output = String::with_capacity(text.len() + 8);
+    for (index, &character) in chars.iter().enumerate() {
+        if matches!(character, '_' | '.' | '-') {
+            if !output.is_empty() && !output.ends_with(' ') {
+                output.push(' ');
+            }
+            continue;
+        }
+        if index > 0 {
+            let previous = chars[index - 1];
+            let next = chars.get(index + 1).copied();
+            let camel_case = character.is_uppercase()
+                && (previous.is_lowercase() || previous.is_ascii_digit());
+            let acronym_end = character.is_uppercase()
+                && previous.is_uppercase()
+                && index >= 2
+                && chars[index - 2].is_uppercase()
+                && next.is_some_and(|next| next.is_lowercase());
+            let digit_boundary = character.is_ascii_digit() && previous.is_alphabetic();
+            let letter_after_digit = character.is_alphabetic() && previous.is_ascii_digit();
+            if (camel_case || acronym_end || digit_boundary || letter_after_digit)
+                && !output.ends_with(' ')
+            {
+                output.push(' ');
+            }
+        }
+        output.push(character);
+    }
+    output.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Names that usually belong to installers, crash handlers, store clients and redistributables.
+pub fn is_non_game_executable(stem: &str) -> bool {
+    let compact: String = stem
+        .chars()
+        .flat_map(char::to_lowercase)
+        .filter(|character| character.is_alphanumeric())
+        .collect();
+    if compact.is_empty() {
+        return true;
+    }
+    const BLOCKED_PREFIXES: &[&str] = &[
+        "unins",
+        "uninstall",
+        "setup",
+        "installshield",
+        "installmanager",
+        "vcredist",
+        "dxsetup",
+        "dxwebsetup",
+        "directx",
+        "dotnet",
+        "ndp",
+        "oalinst",
+        "xna",
+        "physx",
+        "ue4prereq",
+        "ue5prereq",
+        "prereqsetup",
+        "unitycrashhandler",
+        "crashhandler",
+        "crashreport",
+        "werfault",
+        "bugreport",
+        "errorreport",
+        "easyanticheat",
+        "startprotectedgame",
+        "battleye",
+        "beclient",
+        "beservice",
+        "autoupdate",
+        "updater",
+        "steamclient",
+        "steamwebhelper",
+        "steamerrorreporter",
+        "galaxyclient",
+        "goggalaxy",
+        "epicgameslauncher",
+        "riotclient",
+        "webengine",
+        "cefsharp",
+        "python",
+        "node",
+        "watchdog",
+        "redistributable",
+    ];
+    if BLOCKED_PREFIXES
+        .iter()
+        .any(|prefix| compact.starts_with(prefix))
+    {
+        return true;
+    }
+    const BLOCKED_SUFFIXES: &[&str] = &[
+        "unins",
+        "uninstall",
+        "uninstaller",
+        "setup",
+        "installer",
+        "crashhandler",
+        "crashreporter",
+        "updater",
+        "helper",
+        "service",
+    ];
+    BLOCKED_SUFFIXES
+        .iter()
+        .any(|suffix| compact.ends_with(suffix))
+}
+
+/// True for store apps, file handlers and other non-game titles.
+pub fn is_non_game_title(value: &str) -> bool {
+    let lower = clean_game_title(value).to_ascii_lowercase();
+    if lower.is_empty() {
+        return true;
+    }
+    const BLOCKED_PHRASES: &[&str] = &[
+        "supported file",
+        "file handler",
+        "file association",
+        "launcher",
+        "installer",
+        "uninstaller",
+        "setup",
+        "helper",
+        "runtime",
+        "redistributable",
+        "gaming services",
+        "game bar",
+        "xbox app",
+        "xbox console",
+        "xbox identity",
+        "xbox game callable",
+        "gaming overlay",
+        "game input",
+        "dev home",
+        "webview",
+        "microsoft store",
+        "app installer",
+        "pc manager",
+        "phone link",
+        "feedback hub",
+        "media player",
+        "snipping tool",
+        "sound recorder",
+        "sticky notes",
+        "terminal",
+        "powershell",
+        "calculator",
+        "notepad",
+        "photos",
+        "camera",
+        "paint",
+        "widgets",
+        "clock",
+    ];
+    BLOCKED_PHRASES
+        .iter()
+        .any(|phrase| lower == *phrase || lower.contains(phrase))
+}
+
+/// Folders that never contain a game to add from a custom scan root.
+pub fn is_skipped_scan_directory(name: &str) -> bool {
+    let lower = name.trim().to_ascii_lowercase();
+    const SKIPPED: &[&str] = &[
+        "windows",
+        "program files",
+        "program files (x86)",
+        "programdata",
+        "users",
+        "$recycle.bin",
+        "system volume information",
+        "perflogs",
+        "recovery",
+        "msocache",
+        "documents and settings",
+        "$winreagent",
+        "config.msi",
+        "inetpub",
+        "msys64",
+        "amd",
+        "nvidia",
+        "intel",
+        "windowsapps",
+        "common files",
+        "node_modules",
+        ".git",
+        "__pycache__",
+        "_commonredist",
+        "commonredist",
+        "redist",
+        "redistributables",
+        "directx",
+        "support",
+        "installer",
+        "installers",
+        "setup",
+        "easyanticheat",
+        "battleye",
+        "engine",
+        "tools",
+        "editor",
+        "sdk",
+        "crashreporter",
+        "crashreport",
+        "logs",
+        "cache",
+        "temp",
+        "tmp",
+        "save",
+        "saves",
+        "savegames",
+        "config",
+    ];
+    SKIPPED.contains(&lower.as_str())
+}
+
+/// Generic folders that describe a location inside a game, not the game name.
+pub fn is_generic_game_directory(name: &str) -> bool {
+    let lower = name.trim().to_ascii_lowercase();
+    matches!(
+        lower.as_str(),
+        "bin" | "binaries"
+            | "x64"
+            | "x86"
+            | "win64"
+            | "win32"
+            | "bin64"
+            | "release"
+            | "debug"
+            | "game"
+            | "games"
+            | "pc"
+            | "client"
+            | "system"
+            | "data"
+            | "content"
+            | "build"
+            | "dist"
+            | "programs"
+            | "steamapps"
+            | "common"
+    )
+}
+
+/// Picks the most likely main executable of a custom game folder.
+pub fn executable_priority(path: &std::path::Path, title: &str) -> u64 {
+    let stem = path
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .unwrap_or_default();
+    let size = path
+        .metadata()
+        .map(|metadata| metadata.len())
+        .unwrap_or(0);
+    let compact = |value: &str| -> String {
+        value
+            .chars()
+            .flat_map(char::to_lowercase)
+            .filter(|character| character.is_alphanumeric())
+            .collect()
+    };
+    let cleaned = clean_game_title(stem).to_ascii_lowercase();
+    let wanted = compact(&clean_game_title(title));
+    let matches_title = !wanted.is_empty() && compact(&cleaned) == wanted;
+    let generic = matches!(
+        cleaned.as_str(),
+        "launcher" | "launch" | "start" | "play" | "client" | "app" | "game"
+    );
+    let mut score = size.min(1_000_000_000_000);
+    if matches_title {
+        score += 2_000_000_000_000;
+    }
+    if generic {
+        score = score.saturating_sub(500_000_000_000);
+    }
+    score
+}
+
 fn vdf_value(contents: &str, key: &str) -> Option<String> {
     contents.lines().find_map(|line| {
         let values = quoted_values(line);
@@ -536,5 +860,38 @@ mod tests {
             xml_attribute(manifest, "Application", "Id").as_deref(),
             Some("GameApp")
         );
+    }
+
+    #[test]
+    fn cleans_executable_names_for_cover_searches() {
+        assert_eq!(clean_game_title("ForzaHorizon6-Win64-Shipping"), "Forza Horizon 6");
+        assert_eq!(clean_game_title("ItTakesTwo"), "It Takes Two");
+        assert_eq!(clean_game_title("GTAVEnhanced"), "GTAV Enhanced");
+        assert_eq!(clean_game_title("Portal2"), "Portal 2");
+        assert_eq!(clean_game_title("FINAL FANTASY RESONANCE"), "FINAL FANTASY RESONANCE");
+    }
+
+    #[test]
+    fn rejects_installers_helpers_and_store_apps() {
+        for name in [
+            "unins000",
+            "vcredist_x64",
+            "UE4PrereqSetup_x64",
+            "UnityCrashHandler64",
+            "start_protected_game",
+            "EasyAntiCheat_EOS_Setup",
+            "SteamWebHelper",
+            "Updater",
+        ] {
+            assert!(is_non_game_executable(name), "{name} must be skipped");
+        }
+        for name in ["ForzaHorizon6", "ItTakesTwo", "Portal2", "Game", "Launcher"] {
+            assert!(!is_non_game_executable(name), "{name} must be kept");
+        }
+        assert!(is_non_game_title("Minecraft Supported File"));
+        assert!(is_non_game_title("Xbox Gaming Services"));
+        assert!(is_non_game_title("Rockstar Games Launcher"));
+        assert!(!is_non_game_title("Minecraft"));
+        assert!(!is_non_game_title("Forza Horizon 6"));
     }
 }
